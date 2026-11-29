@@ -26,6 +26,31 @@ def check(data, today=None):
         errors.append("week_start / week_end must be YYYY-MM-DD")
         ws = we = None
     codes = set()
+    no_rights = bool(data.get("no_rights_this_week"))
+    if no_rights:
+        # Zero-rights week (e.g. 2026-11-30): picks are the NEXT deadlines
+        # being featured, so their rights dates must fall after this week
+        # and no later than the next_week preview date. The notice card
+        # states the week's conclusion (no deadline this week).
+        notice = data.get("notice", {})
+        for field in ("header", "conclusion", "boxes"):
+            if not notice.get(field):
+                errors.append(f"no_rights_this_week: missing notice.{field}")
+        if len(str(notice.get("header", ""))) > 20:
+            errors.append("notice.header too long for card")
+        if len(str(notice.get("conclusion", ""))) > 20:
+            errors.append("notice.conclusion too long for card")
+        boxes = notice.get("boxes", [])
+        if not (1 <= len(boxes) <= 2):
+            errors.append(f"notice.boxes must be 1-2, got {len(boxes)}")
+        for j, box in enumerate(boxes, 1):
+            if len(str(box.get("label", ""))) > 20:
+                errors.append(f"notice box {j}: label too long for card")
+            if len(box.get("lines", [])) != 2:
+                errors.append(f"notice box {j}: lines must have exactly 2 lines")
+            for ln in box.get("lines", []):
+                if len(str(ln)) > 20:
+                    errors.append(f"notice box {j}: line too long for card ({len(str(ln))} chars): {ln}")
     for i, p in enumerate(picks, 1):
         for field in ("name", "code", "rights_date", "rights_label",
                       "benefit_lines", "dividend_line", "min_investment_label",
@@ -41,8 +66,17 @@ def check(data, today=None):
         codes.add(code)
         try:
             rd = date.fromisoformat(p.get("rights_date", ""))
-            if ws and we and not (ws <= rd <= we):
-                errors.append(f"pick {i} ({p.get('name')}): rights_date {rd} outside week {ws}..{we}")
+            if ws and we:
+                if no_rights:
+                    nw_rd = None
+                    try:
+                        nw_rd = date.fromisoformat(data.get("next_week", {}).get("rights_date", ""))
+                    except ValueError:
+                        pass
+                    if not (we < rd and (nw_rd is None or rd <= nw_rd)):
+                        errors.append(f"pick {i} ({p.get('name')}): rights_date {rd} is not a next deadline after week end {we}")
+                elif not (ws <= rd <= we):
+                    errors.append(f"pick {i} ({p.get('name')}): rights_date {rd} outside week {ws}..{we}")
         except ValueError:
             errors.append(f"pick {i} ({p.get('name')}): rights_date is not YYYY-MM-DD")
         lines = p.get("benefit_lines", [])
@@ -56,12 +90,14 @@ def check(data, today=None):
                     errors.append(f"pick {i} ({p.get('name')}): banned/ambiguous phrase '{b}' in: {ln}")
         if not str(p.get("source_url", "")).startswith("https://"):
             errors.append(f"pick {i} ({p.get('name')}): source_url must be https")
-        # price * 100 must match the stated minimum investment (100 shares)
+        # price * min_shares must match the stated minimum investment
+        # (100 shares by default; 300 for benefits that need 300+ shares)
         price = p.get("price_yen")
         inv = p.get("min_investment_yen")
+        shares = p.get("min_shares", 100)
         if isinstance(price, (int, float)) and isinstance(inv, (int, float)):
-            if price * 100 != inv:
-                errors.append(f"pick {i} ({p.get('name')}): price_yen {price} x 100 != min_investment_yen {inv}")
+            if price * shares != inv:
+                errors.append(f"pick {i} ({p.get('name')}): price_yen {price} x {shares} != min_investment_yen {inv}")
     nw = data.get("next_week", {})
     try:
         nrd = date.fromisoformat(nw.get("rights_date", ""))

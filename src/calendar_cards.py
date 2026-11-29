@@ -91,6 +91,27 @@ def _info_box(d, y, label, lines, h=150):
     for j, ln in enumerate(lines):
         d.text((72, y + 62 + j * 46), ln, font=F(BOLD, 31), fill=INK)
 
+def notice_card(data, out):
+    """'No rights dates this week' card (used when
+    data['no_rights_this_week'] is true): states the week's conclusion
+    first, then the next two deadlines. Same orange x cream theme."""
+    img, d = _cream_base()
+    _badge(d)
+    n = data["notice"]
+    d.rounded_rectangle([36, 110, 684, 178], radius=30, fill=ORANGE)
+    d.text((W // 2, 144), n["header"], font=F(BOLD, 34), fill=(255, 255, 255), anchor="mm")
+    d.text((W // 2, 250), n["conclusion"], font=F(BOLD, 40), fill=INK, anchor="mm")
+    y = 320
+    for box in n["boxes"]:
+        _info_box(d, y, box["label"], box["lines"], h=160)
+        y += 190
+    d.text((W // 2, 830), "焦らず準備する週です",
+           font=F(BOLD, 32), fill=ORANGE_DARK, anchor="mm")
+    d.text((W // 2, 880), "※優待内容・配当は変更される場合があります",
+           font=F(REG, 26), fill=GRAY, anchor="mm")
+    _footer(d)
+    img.save(out); return out
+
 def stock_card(data, pick, out):
     img, d = _cream_base()
     _badge(d)
@@ -166,6 +187,8 @@ def summary_card(data, out):
 def build_all(data, outdir):
     os.makedirs(outdir, exist_ok=True)
     paths = [title_card(data, os.path.join(outdir, "card_title.png"))]
+    if data.get("no_rights_this_week"):
+        paths.append(notice_card(data, os.path.join(outdir, "card_notice.png")))
     for i, p in enumerate(data["picks"]):
         paths.append(stock_card(data, p, os.path.join(outdir, f"card_stock_{i+1}.png")))
     paths.append(preview_card(data, os.path.join(outdir, "card_preview.png")))
