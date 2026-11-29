@@ -40,6 +40,12 @@ def check(data, today=None):
             errors.append("notice.header too long for card")
         if len(str(notice.get("conclusion", ""))) > 20:
             errors.append("notice.conclusion too long for card")
+        explain = notice.get("explain_lines", [])
+        if len(explain) > 2:
+            errors.append("notice.explain_lines must be at most 2 lines")
+        for ln in explain:
+            if len(str(ln)) > 28:
+                errors.append(f"notice explain line too long for card ({len(str(ln))} chars): {ln}")
         boxes = notice.get("boxes", [])
         if not (1 <= len(boxes) <= 2):
             errors.append(f"notice.boxes must be 1-2, got {len(boxes)}")

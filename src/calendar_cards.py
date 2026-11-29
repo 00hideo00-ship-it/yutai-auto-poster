@@ -105,6 +105,10 @@ def notice_card(data, out):
     for box in n["boxes"]:
         _info_box(d, y, box["label"], box["lines"], h=160)
         y += 190
+    # Plain-language explainer (Hide's feedback, 2026-11-29): define
+    # 「買う期限」 in everyday words so first-time viewers follow along.
+    for k, ln in enumerate(n.get("explain_lines", [])):
+        d.text((W // 2, 716 + k * 44), ln, font=F(REG, 25), fill=GRAY, anchor="mm")
     d.text((W // 2, 830), "焦らず準備する週です",
            font=F(BOLD, 32), fill=ORANGE_DARK, anchor="mm")
     d.text((W // 2, 880), "※優待内容・配当は変更される場合があります",
@@ -112,12 +116,21 @@ def notice_card(data, out):
     _footer(d)
     img.save(out); return out
 
-def stock_card(data, pick, out):
+def stock_card(data, pick, out, first=False):
     img, d = _cream_base()
     _badge(d)
     d.rounded_rectangle([36, 110, 684, 178], radius=30, fill=ORANGE)
-    d.text((W // 2, 144), f"{pick['rights_label']} 権利付き最終日",
-           font=F(BOLD, 34), fill=(255, 255, 255), anchor="mm")
+    # Plain wording (Hide's feedback, 2026-11-29): say 買う期限; the
+    # first card spells it out as 買う期限（権利付き最終日） once.
+    if first:
+        header = f"{pick['rights_label']} 買う期限（権利付き最終日）"
+    else:
+        header = f"{pick['rights_label']} 買う期限"
+    size = 34
+    while size > 24 and d.textlength(header, font=F(BOLD, size)) > 616:
+        size -= 2
+    d.text((W // 2, 144), header,
+           font=F(BOLD, size), fill=(255, 255, 255), anchor="mm")
     d.text((W // 2, 250), f"{pick['name']} ({pick['code']})",
            font=F(BOLD, 46), fill=INK, anchor="mm")
     _info_box(d, 320, "優待", pick["benefit_lines"], h=160)
@@ -135,7 +148,7 @@ def preview_card(data, out):
     nw = data["next_week"]
     d.rounded_rectangle([36, 96, 684, 168], radius=30, fill=ORANGE)
     d.text((W // 2, 132), nw.get("header", "来週の予告"), font=F(BOLD, 40), fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 220), f"{nw['rights_label']} 権利付き最終日",
+    d.text((W // 2, 220), f"{nw['rights_label']} 買う期限",
            font=F(BOLD, 38), fill=ORANGE_DARK, anchor="mm")
     d.text((W // 2, 272), nw.get("subtitle", ""), font=F(REG, 28), fill=GRAY, anchor="mm")
     y = 320
@@ -153,10 +166,18 @@ def preview_card(data, out):
 
 def summary_card(data, out):
     img, d = _cream_base()
-    d.text((W // 2, 90), "まとめ・今週のチェック", font=F(BOLD, 46),
+    no_rights = bool(data.get("no_rights_this_week"))
+    d.text((W // 2, 80 if no_rights else 90), "まとめ・今週のチェック", font=F(BOLD, 46),
            fill=(234, 88, 12), anchor="mm", stroke_width=6, stroke_fill=(255, 255, 255))
-    d.rounded_rectangle([24, 150, 696, 760], radius=30, fill=(255, 255, 255))
-    y = 170
+    if no_rights:
+        # Checklist head in plain words: no buy deadline this week.
+        d.rounded_rectangle([170, 126, 550, 190], radius=32, fill=ORANGE)
+        d.text((W // 2, 158), "今週：買う期限なし", font=F(BOLD, 30),
+               fill=(255, 255, 255), anchor="mm")
+    box_top = 215 if no_rights else 150
+    box_bottom = 655 if no_rights else 760
+    d.rounded_rectangle([24, box_top, 696, box_bottom], radius=30, fill=(255, 255, 255))
+    y = box_top + 20
     for p in data["picks"]:
         d.rounded_rectangle([44, y, 676, y + 172], radius=22, fill=ORANGE_LIGHT)
         cx, cy, r = 92, y + 86, 27  # exactly one check per row
@@ -168,19 +189,21 @@ def summary_card(data, out):
         d.text((140, y + 72), p["benefit_lines"][0], font=F(BOLD, 28), fill=GRAY)
         d.text((140, y + 116), p["dividend_line"], font=F(BOLD, 28), fill=GRAY)
         y += 190
-    d.rounded_rectangle([24, 790, 696, 940], radius=22, fill=ORANGE)
-    d.text((W // 2, 838), data["next_week"].get("summary_line", ""),
+    banner_y = 685 if no_rights else 790
+    d.rounded_rectangle([24, banner_y, 696, banner_y + 150], radius=22, fill=ORANGE)
+    d.text((W // 2, banner_y + 48), data["next_week"].get("summary_line", ""),
            font=F(BOLD, 32), fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 890), data["next_week"].get("summary_sub", ""), font=F(BOLD, 28),
+    d.text((W // 2, banner_y + 100), data["next_week"].get("summary_sub", ""), font=F(BOLD, 28),
            fill=(255, 255, 255), anchor="mm")
-    d.rounded_rectangle([24, 970, 696, 1210], radius=22, fill=(31, 41, 55))
-    d.text((W // 2, 1018), "⚠ 権利付き最終日の15:30までに買う", font=F(BOLD, 30),
+    warn_y = 865 if no_rights else 970
+    d.rounded_rectangle([24, warn_y, 696, warn_y + 240], radius=22, fill=(31, 41, 55))
+    d.text((W // 2, warn_y + 48), "⚠ 買う期限の15:30までに買う", font=F(BOLD, 30),
            fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 1072), data.get("rights_fall_label", ""), font=F(BOLD, 28),
+    d.text((W // 2, warn_y + 102), data.get("rights_fall_label", ""), font=F(BOLD, 28),
            fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 1126), "優待・配当は変更される場合があります", font=F(REG, 26),
+    d.text((W // 2, warn_y + 156), "優待・配当は変更される場合があります", font=F(REG, 26),
            fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 1172), "※投資推奨ではありません", font=F(BOLD, 28),
+    d.text((W // 2, warn_y + 202), "※投資推奨ではありません", font=F(BOLD, 28),
            fill=(255, 255, 255), anchor="mm")
     img.save(out); return out
 
@@ -190,7 +213,8 @@ def build_all(data, outdir):
     if data.get("no_rights_this_week"):
         paths.append(notice_card(data, os.path.join(outdir, "card_notice.png")))
     for i, p in enumerate(data["picks"]):
-        paths.append(stock_card(data, p, os.path.join(outdir, f"card_stock_{i+1}.png")))
+        paths.append(stock_card(data, p, os.path.join(outdir, f"card_stock_{i+1}.png"),
+                                first=(i == 0)))
     paths.append(preview_card(data, os.path.join(outdir, "card_preview.png")))
     paths.append(summary_card(data, os.path.join(outdir, "card_summary.png")))
     return paths
