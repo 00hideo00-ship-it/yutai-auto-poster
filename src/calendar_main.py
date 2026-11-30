@@ -10,6 +10,7 @@ Usage:
   python3 src/calendar_main.py --file data/calendar_2026-11-16.json
 """
 import argparse, glob, json, os, subprocess, sys
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -59,7 +60,8 @@ def caption_for(data):
     names = "・".join(f"{p['name']}({p['code']})" for p in data["picks"])
     lines = [f"【今週の権利確定日カレンダー】{data['week_label']}"]
     if data.get("no_rights_this_week"):
-        lines.append(f"今週は買う期限がありません！優待・配当をもらうための締切は来週{data['picks'][0]['rights_label']}からです")
+        lines.append("今週は、優待・配当の期限が来る銘柄がありません！"
+                     f"次の期限は{data['picks'][0]['rights_label']}です")
     else:
         lines.append(f"買う期限は{data['picks'][0]['rights_label']}！")
     if data.get("holiday_note"):
@@ -72,18 +74,27 @@ def caption_for(data):
     return "\n".join(lines)
 
 
+def _short_label(pick):
+    d = date.fromisoformat(pick["rights_date"])
+    return f"{d.month}/{d.day}({'月火水木金土日'[d.weekday()]})"
+
+
 def shorts_title(data):
     if data.get("no_rights_this_week"):
-        return ("【今週の権利確定日カレンダー】今週は買わなくてOK！"
-                f"次の買う期限は{data['picks'][0]['rights_label']}｜QUOカード500円＆50%割引クーポン")
+        return ("【今週の権利確定日カレンダー】今週は期限が来る銘柄なし！"
+                f"次は{_short_label(data['picks'][0])}｜QUOカード500円＆50%割引クーポン")
     return (f"【今週の権利確定日カレンダー】{data['picks'][0]['rights_label']}までに買えば優待ゲット！"
             f"100株で年4,000円分の食事券も")
 
 
 def shorts_description(data, caption):
     lines = []
+    purpose = data.get("purpose_line")
+    if purpose:
+        lines.append("".join(purpose) if isinstance(purpose, list) else purpose)
+        lines.append("")
     if data.get("no_rights_this_week"):
-        lines.append(f"今週（{data['week_label']}）に買う期限（権利付き最終日）を迎える銘柄はありません。")
+        lines.append(f"今週（{data['week_label']}）は、優待・配当の期限が来る銘柄がありません。")
         lines.append(f"次の買う期限は{data['picks'][0]['rights_label']}（12月20日基準の2銘柄）と{data['next_week']['rights_label']}（12月末組）です。")
         lines.append("")
     for p in data["picks"]:
@@ -120,8 +131,13 @@ def reels_caption(data, caption):
     names = "・".join(f"{p['name']}({p['code']})" for p in data["picks"])
     lines = ["【今週の権利確定日カレンダー】",
              ""]
+    purpose = data.get("purpose_line")
+    if purpose:
+        lines.append("".join(purpose) if isinstance(purpose, list) else purpose)
+        lines.append("")
     if data.get("no_rights_this_week"):
-        lines.append(f"今週は買う期限がありません！優待・配当をもらうための締切は来週{data['picks'][0]['rights_label']}からです")
+        lines.append("今週は、優待・配当の期限が来る銘柄がありません！"
+                     f"次の期限は{data['picks'][0]['rights_label']}です")
     else:
         lines.append(f"買う期限は{data['picks'][0]['rights_label']}！")
     if data.get("holiday_note"):
@@ -155,7 +171,7 @@ def publish_guide(data, caption):
              f"投稿予定：TikTok 月曜20:00（{data['week_start']}）\n")
     if data.get("no_rights_this_week"):
         guide += (f"\n■ 今週について\n"
-                  f"今週（{data['week_label']}）に買う期限を迎える銘柄はありません。\n"
+                  f"今週（{data['week_label']}）は、優待・配当の期限が来る銘柄がありません。\n"
                   f"次の買う期限は{data['picks'][0]['rights_label']}（12月20日基準の2銘柄）と"
                   f"{data['next_week']['rights_label']}（12月末組）です。\n"
                   f"\n■ 対象銘柄（次の買う期限 {data['picks'][0]['rights_label']}）\n" + "\n".join(lines))
@@ -183,7 +199,7 @@ def publish_guide(data, caption):
               f"\n■ 投稿前チェック\n"
               f"ファクトチェック済み（{data['checked_date']}時点）\n")
     if data.get("no_rights_this_week"):
-        guide += (f"今週の買う期限: なし\n"
+        guide += (f"今週：期限が来る銘柄なし\n"
                   f"買う期限（次の締切）: {data['picks'][0]['rights_label']}\n"
                   f"買う期限（{data['next_week']['header']}）: {data['next_week']['rights_label']}\n")
     else:

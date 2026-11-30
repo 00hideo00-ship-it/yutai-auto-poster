@@ -61,25 +61,45 @@ def _footer(d, text="※投資推奨ではありません・優待は変更さ�
 
 def title_card(data, out):
     """Opening title card: title block centered on screen (Hide's rule,
-    2026-11-15) so the topic is clear at a glance."""
+    2026-11-15) so the topic is clear at a glance. When the data carries
+    a purpose_line, it is drawn under the title inside the white box so
+    first-time viewers see what the video is for (Hide's feedback,
+    2026-11-30): the series name alone uses the jargon 権利確定日."""
     img, d = _cream_base()
     _badge(d)
-    d.rounded_rectangle([36, 400, 684, 920], radius=36, fill=(255, 255, 255))
-    d.text((W // 2, 500), "今週の", font=F(BOLD, 46), fill=ORANGE_DARK, anchor="mm")
-    d.text((W // 2, 612), "権利確定日", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
-    d.text((W // 2, 724), "カレンダー", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
-    d.rounded_rectangle([60, 806, 660, 880], radius=37, fill=ORANGE)
-    d.text((W // 2, 843), data["week_label"], font=F(BOLD, 29),
-           fill=(255, 255, 255), anchor="mm")
+    purpose = data.get("purpose_line") or []
+    if isinstance(purpose, str):
+        purpose = [purpose]
+    if purpose:
+        d.rounded_rectangle([36, 380, 684, 940], radius=36, fill=(255, 255, 255))
+        d.text((W // 2, 470), "今週の", font=F(BOLD, 46), fill=ORANGE_DARK, anchor="mm")
+        d.text((W // 2, 578), "権利確定日", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
+        d.text((W // 2, 686), "カレンダー", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
+        d.rounded_rectangle([60, 752, 660, 822], radius=35, fill=ORANGE)
+        d.text((W // 2, 787), data["week_label"], font=F(BOLD, 29),
+               fill=(255, 255, 255), anchor="mm")
+        for k, ln in enumerate(purpose[:2]):
+            d.text((W // 2, 862 + k * 40), ln, font=F(REG, 26),
+                   fill=INK, anchor="mm")
+        hook_y, hook_cy, hook2_y = 970, 1028, 1136
+    else:
+        d.rounded_rectangle([36, 400, 684, 920], radius=36, fill=(255, 255, 255))
+        d.text((W // 2, 500), "今週の", font=F(BOLD, 46), fill=ORANGE_DARK, anchor="mm")
+        d.text((W // 2, 612), "権利確定日", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
+        d.text((W // 2, 724), "カレンダー", font=F(BOLD, 84), fill=(234, 88, 12), anchor="mm")
+        d.rounded_rectangle([60, 806, 660, 880], radius=37, fill=ORANGE)
+        d.text((W // 2, 843), data["week_label"], font=F(BOLD, 29),
+               fill=(255, 255, 255), anchor="mm")
+        hook_y, hook_cy, hook2_y = 950, 1008, 1116
     # Opening hook (Hide's rule, 2026-11-19): concrete amount / deadline
     # in the first 3 seconds, not just the theme name.
     hook = data.get("hook_lines", [])
     if hook:
-        d.rounded_rectangle([36, 950, 684, 1066], radius=28, fill=ORANGE)
-        d.text((W // 2, 1008), hook[0], font=F(BOLD, 34),
+        d.rounded_rectangle([36, hook_y, 684, hook_y + 116], radius=28, fill=ORANGE)
+        d.text((W // 2, hook_cy), hook[0], font=F(BOLD, 34),
                fill=(255, 255, 255), anchor="mm")
     if len(hook) > 1:
-        d.text((W // 2, 1116), hook[1], font=F(BOLD, 32),
+        d.text((W // 2, hook2_y), hook[1], font=F(BOLD, 32),
                fill=ORANGE_DARK, anchor="mm")
     _footer(d)
     img.save(out); return out
@@ -100,7 +120,10 @@ def notice_card(data, out):
     n = data["notice"]
     d.rounded_rectangle([36, 110, 684, 178], radius=30, fill=ORANGE)
     d.text((W // 2, 144), n["header"], font=F(BOLD, 34), fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 250), n["conclusion"], font=F(BOLD, 40), fill=INK, anchor="mm")
+    csize = 40
+    while csize > 26 and d.textlength(n["conclusion"], font=F(BOLD, csize)) > 640:
+        csize -= 2
+    d.text((W // 2, 250), n["conclusion"], font=F(BOLD, csize), fill=INK, anchor="mm")
     y = 320
     for box in n["boxes"]:
         _info_box(d, y, box["label"], box["lines"], h=160)
@@ -172,7 +195,7 @@ def summary_card(data, out):
     if no_rights:
         # Checklist head in plain words: no buy deadline this week.
         d.rounded_rectangle([170, 126, 550, 190], radius=32, fill=ORANGE)
-        d.text((W // 2, 158), "今週：買う期限なし", font=F(BOLD, 30),
+        d.text((W // 2, 158), "今週：期限が来る銘柄なし", font=F(BOLD, 30),
                fill=(255, 255, 255), anchor="mm")
     box_top = 215 if no_rights else 150
     box_bottom = 655 if no_rights else 760

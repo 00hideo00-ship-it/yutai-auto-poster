@@ -10,7 +10,10 @@ or ambiguous phrasing. The next-week preview is checked the same way
 import json, re, sys
 from datetime import date
 
-BANNED_PHRASES = ["今年OK", "今年ok", "神優待", "絶対", "必ず儲かる", "買い推奨"]
+BANNED_PHRASES = ["今年OK", "今年ok", "神優待", "絶対", "必ず儲かる", "買い推奨",
+                  # Hide's feedback (2026-11-30): subject-less "no need to
+                  # buy" phrasing reads as advice and confuses viewers.
+                  "買わなくてOK", "買う必要は"]
 
 
 def check(data, today=None):
@@ -40,6 +43,10 @@ def check(data, today=None):
             errors.append("notice.header too long for card")
         if len(str(notice.get("conclusion", ""))) > 20:
             errors.append("notice.conclusion too long for card")
+        for field in ("header", "conclusion"):
+            for b in BANNED_PHRASES:
+                if b in str(notice.get(field, "")):
+                    errors.append(f"notice.{field}: banned phrase '{b}'")
         explain = notice.get("explain_lines", [])
         if len(explain) > 2:
             errors.append("notice.explain_lines must be at most 2 lines")
@@ -129,6 +136,20 @@ def check(data, today=None):
         for b in BANNED_PHRASES:
             if b in str(ln):
                 errors.append(f"hook: banned phrase '{b}' in: {ln}")
+    # Purpose line (Hide's feedback, 2026-11-30): the title card must say
+    # what the video is for, in plain words. Optional for older data, but
+    # when present it must fit the title card (1-2 lines, <=22 chars each).
+    purpose = data.get("purpose_line")
+    if purpose is not None:
+        plines = [purpose] if isinstance(purpose, str) else list(purpose)
+        if not (1 <= len(plines) <= 2):
+            errors.append("purpose_line must have 1-2 lines")
+        for ln in plines:
+            if len(str(ln)) > 22:
+                errors.append(f"purpose line too long for title card ({len(str(ln))} chars): {ln}")
+            for b in BANNED_PHRASES:
+                if b in str(ln):
+                    errors.append(f"purpose_line: banned phrase '{b}' in: {ln}")
     if not data.get("rights_fall_label"):
         errors.append("missing top-level field rights_fall_label")
     for j, item in enumerate(data.get("also_this_week", []), 1):
