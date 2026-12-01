@@ -10,7 +10,7 @@ Hide publishes manually.
 Usage:
   python3 src/deepdive_main.py --file data/deepdive_2026-11-24.json
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -59,9 +59,10 @@ def _tier_line(t, yutai):
     holding = f"（{t['holding']}）" if t.get("holding") else ""
     note = f"（{t['note']}）" if t.get("note") else ""
     desc = yutai.get("description", "")
-    if "円相当" in desc:  # description already carries the amount
-        return f"・{t['shares']}{holding}：{desc}{note}"
-    return f"・{t['shares']}{holding}：{t['annual_yen']:,}円相当の{desc}{note}"
+    # description may carry a single-tier amount (e.g. "6,000円相当のカタログギフト");
+    # always use the tier's own annual amount so multi-tier benefits stay correct
+    base = re.sub(r"^[\d,]+円相当の", "", desc)
+    return f"・{t['shares']}{holding}：{t['annual_yen']:,}円相当の{base}{note}"
 
 
 def caption_for(data):
@@ -94,10 +95,13 @@ def youtube_description(data):
                        f"（{s['price_date_label']}）")
     trt = s.get("total_return_yutai_tier")
     if trt:
+        hold_months = s["yutai"].get("holding_months")
+        hold_label = (f"{hold_months}か月以上保有" if hold_months
+                      else f"{s['yutai'].get('holding_years', '')}年以上保有")
         total_block += (f"\n・{trt['shares']}株の場合：優待 年{trt['yutai_annual_yen']:,}円"
                         f"＋配当 年{trt['dividend_annual_yen']:,}円"
                         f"＝年{trt['total_yen']:,}円、総合利回り約{trt['total_yield_pct']}%"
-                        f"（{trt['investment_yen']:,}円投資・{s['yutai'].get('holding_years', '')}年以上保有で優待対象）")
+                        f"（{trt['investment_yen']:,}円投資・{hold_label}で優待対象）")
     yutai_note = ""
     if s["yutai"].get("min_shares", 100) > 100:
         yutai_note = (f"\n・100株では優待の対象外です（{s['yutai']['min_shares']}株以上・"
@@ -117,7 +121,7 @@ def youtube_description(data):
             f"▼お役立ちリンク集（SNSまとめ）\n{LANDING_URL}\n"
             f"▼TikTok\nhttps://www.tiktok.com/@toushi_daisuki\n"
             f"▼Instagram\nhttps://www.instagram.com/toushi_daisuki_\n\n"
-            f"#株主優待 #ヒューリック #高配当 #配当株 #投資初心者 #資産形成 #Shorts")
+            f"#株主優待 #{s['name']} #高配当 #配当株 #投資初心者 #資産形成 #Shorts")
 
 
 def instagram_caption(data):

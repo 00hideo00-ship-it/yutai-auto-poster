@@ -110,6 +110,14 @@ def title_card(data, out):
         while size > 18 and d.textlength(hook, font=F(BOLD, size)) > 540:
             size -= 1
         d.text((W // 2, 960), hook, font=F(BOLD, size), fill=LIGHT_BLUE, anchor="mm")
+    purpose = data.get("title_purpose", "")
+    if purpose:  # 2026-11-30 rule: title card states the video's purpose in plain words
+        d.rounded_rectangle([70, 1030, 650, 1116], radius=43, fill=NAVY_DARK + (255,),
+                            outline=LIGHT_BLUE + (255,), width=3)
+        size = 26
+        while size > 18 and d.textlength(purpose, font=F(BOLD, size)) > 540:
+            size -= 1
+        d.text((W // 2, 1073), purpose, font=F(BOLD, size), fill=WHITE, anchor="mm")
     d.text((W // 2, H - 42), FOOTER_TEXT, font=F(REG, 20), fill=LIGHT_BLUE, anchor="mm")
     img.save(out); return out
 
