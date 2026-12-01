@@ -194,8 +194,14 @@ def summary_card(data, out):
            fill=(234, 88, 12), anchor="mm", stroke_width=6, stroke_fill=(255, 255, 255))
     if no_rights:
         # Checklist head in plain words: no buy deadline this week.
-        d.rounded_rectangle([170, 126, 550, 190], radius=32, fill=ORANGE)
-        d.text((W // 2, 158), "今週：期限が来る銘柄なし", font=F(BOLD, 30),
+        # Wording names 株主優待 up front (Hide's feedback, 2026-12-01);
+        # the pill is widened and the font auto-shrinks to fit it.
+        pill = "今週：優待の期限が来る銘柄なし"
+        d.rounded_rectangle([100, 126, 620, 190], radius=32, fill=ORANGE)
+        psize = 30
+        while psize > 22 and d.textlength(pill, font=F(BOLD, psize)) > 484:
+            psize -= 2
+        d.text((W // 2, 158), pill, font=F(BOLD, psize),
                fill=(255, 255, 255), anchor="mm")
     box_top = 215 if no_rights else 150
     box_bottom = 655 if no_rights else 760

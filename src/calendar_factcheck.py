@@ -41,7 +41,10 @@ def check(data, today=None):
                 errors.append(f"no_rights_this_week: missing notice.{field}")
         if len(str(notice.get("header", ""))) > 20:
             errors.append("notice.header too long for card")
-        if len(str(notice.get("conclusion", ""))) > 20:
+        # Conclusion limit is 24 chars: the card auto-shrinks the font
+        # to fit 640px, and Hide's 2026-12-01 wording ("今週は、株主優待
+        # の期限を迎える銘柄がありません", 23 chars) needs the headroom.
+        if len(str(notice.get("conclusion", ""))) > 24:
             errors.append("notice.conclusion too long for card")
         for field in ("header", "conclusion"):
             for b in BANNED_PHRASES:
