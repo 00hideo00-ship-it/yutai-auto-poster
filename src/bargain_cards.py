@@ -6,9 +6,10 @@ badge with 「狙い目」 in the header of every card. Same layout rhythm,
 fonts and timing as the other 61s series. The summary card draws exactly
 ONE checkmark per row, by construction. Title card keeps the title centered
 on screen (Hide's rule, 2026-11-15) and leads with a concrete hook:
-the Nikkei's weekly drop in yen and percent.
-Each stock card shows the weekly drop, the reason for the drop and the
-caution points; nothing here recommends buying."""
+the Nikkei's weekly move in percent and yen. Each stock card states its
+conclusion in one line at the head (Hide's rule, 2026-11-23), then shows
+the weekly drop, the reason for the drop and the caution points; nothing
+here recommends buying."""
 from PIL import Image, ImageDraw
 import os, random
 import cards as _c
@@ -82,17 +83,20 @@ def _fmt_yen(v):
 def title_card(data, out):
     """Opening title card (Hide's rule, 2026-11-15): the video title is
     centered on screen so viewers know the topic immediately. The first
-    3 seconds carry a concrete hook: the Nikkei's weekly drop."""
+    3 seconds carry a concrete hook: the Nikkei's weekly move in percent
+    and yen (up or down), plus the purpose of the video in plain words
+    (Hide's rule, 2026-11-30)."""
     m = data["market"]
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img, "RGBA")
     _bubbles(d)
     _badge(d, 646, 76, 37)
     d.rounded_rectangle([36, 380, 684, 900], radius=36, fill=WHITE + (255,))
-    d.text((W // 2, 470), f"日経平均 週間 {m['weekly_change_pct']}%",
+    d.text((W // 2, 470), f"日経平均 週間 {m['weekly_change_pct']:+}%",
            font=F(BOLD, 58), fill=CRIMSON,
            anchor="mm", stroke_width=5, stroke_fill=WHITE)
-    d.text((W // 2, 552), f"1週間で{abs(m['weekly_change_yen']):,.0f}円安",
+    direction = "円高" if m["weekly_change_yen"] >= 0 else "円安"
+    d.text((W // 2, 552), f"1週間で{abs(m['weekly_change_yen']):,.0f}{direction}",
            font=F(BOLD, 52), fill=CHARCOAL_DARK,
            anchor="mm", stroke_width=5, stroke_fill=WHITE)
     line3 = m.get("title_line3", "AI株が軒並み急落")
@@ -106,6 +110,11 @@ def title_card(data, out):
     d.text((W // 2, 746), data["title_label"], font=F(BOLD, 32), fill=WHITE, anchor="mm")
     d.text((W // 2, 838), f"{data['week_label']}・終値ベース", font=F(BOLD, 28),
            fill=BODY, anchor="mm")
+    y = 958
+    for ln in data.get("purpose_lines", []):
+        d.text((W // 2, y), ln, font=F(BOLD, 34), fill=WHITE, anchor="mm",
+               stroke_width=4, stroke_fill=CHARCOAL_DARK)
+        y += 56
     d.text((W // 2, H - 42), FOOTER_TEXT, font=F(REG, 20), fill=CRIMSON_LIGHT, anchor="mm")
     img.save(out); return out
 
@@ -157,11 +166,19 @@ def _detail_row(d, y, ln, bullet=CRIMSON):
 
 
 def stock_card(data, pick, out):
-    """One pick: weekly drop in the header, reason lines, caution lines."""
+    """One pick: weekly drop in the header, the one-line conclusion at the
+    head (Hide's rule, 2026-11-23), reason lines, caution lines."""
     title = f"{pick['name']} ({pick['code']})"
     subtitle = f"週間 {pick['weekly_change_pct']}%　100株で{pick['min_investment_label']}"
     img, d = _base(title, subtitle)
-    y = _section_label(d, 226, "▼ 下落の理由")
+    conclusion = "結論：" + pick.get("conclusion", "")
+    d.rounded_rectangle([36, 214, 684, 292], radius=24, fill=CRIMSON_SOFT + (255,),
+                        outline=CRIMSON + (255,), width=3)
+    csize = 32
+    while csize > 18 and d.textlength(conclusion, font=F(BOLD, csize)) > 600:
+        csize -= 1
+    d.text((60, 253), conclusion, font=F(BOLD, csize), fill=CRIMSON_DARK, anchor="lm")
+    y = _section_label(d, 312, "▼ 下落の理由")
     for ln in pick["reason_lines"]:
         y = _detail_row(d, y, ln)
     y = _section_label(d, y + 8, "▼ 注意点")

@@ -77,7 +77,7 @@ def check(data, today=None):
                     "business_line", "prev_close", "close",
                     "weekly_change_pct", "price_date_label",
                     "min_investment_yen", "min_investment_label",
-                    "reason_lines", "caution_lines",
+                    "conclusion", "reason_lines", "caution_lines",
                     "source_url", "source_note", "sources"):
             _req(errors, p, key, plabel)
         if p.get("rank") != i:
@@ -128,7 +128,8 @@ def check(data, today=None):
     # banned recommendation language in display text only
     display = [data.get("title_label", ""), data.get("week_label", "")]
     for p in picks:
-        display += [p.get("name", "")] + list(p.get("reason_lines", [])) \
+        display += [p.get("name", ""), p.get("conclusion", "")] \
+            + list(p.get("reason_lines", [])) \
             + list(p.get("caution_lines", []))
     for row in rows:
         display += [row.get("head", "")] + list(row.get("lines", []))

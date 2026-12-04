@@ -80,11 +80,25 @@ def build_video(data, outdir, video_name=None):
     return video
 
 
+def _market_direction(m):
+    """(sign-formatted pct, yen direction, arrow) for a rising or falling week."""
+    direction = "円高" if m["weekly_change_yen"] >= 0 else "円安"
+    arrow = "📈" if m["weekly_change_pct"] >= 0 else "📉"
+    return direction, arrow
+
+
+def _fmt_date_jp(iso):
+    y, mo, d = iso.split("-")
+    return "{0}年{1}月{2}日".format(int(y), int(mo), int(d))
+
+
 def caption_for(data):
     m = data["market"]
+    direction, arrow = _market_direction(m)
     lines = []
-    lines.append("【{0}】日経平均が1週間で{1}%・{2:,.0f}円安📉".format(
-        data["title_label"], m["weekly_change_pct"], abs(m["weekly_change_yen"])))
+    lines.append("【{0}】日経平均が1週間で{1:+}%・{2:,.0f}{3}{4}".format(
+        data["title_label"], m["weekly_change_pct"], abs(m["weekly_change_yen"]),
+        direction, arrow))
     lines.append(data.get("caption_intro",
                           "米AI株安の波及でAI・半導体株が軒並み急落。でも紹介する5銘柄は、"
                           "10月末〜11月の決算でそろって好業績を示した銘柄ばかりです"))
@@ -101,11 +115,12 @@ def caption_for(data):
 
 def youtube_title(data):
     m = data["market"]
+    direction, _ = _market_direction(m)
     tail = data.get("youtube_title_tail",
                     "AI株急落でも決算は好調な{0}銘柄").format(len(data["picks"]))
-    return "【{0}】日経平均が週間{1}%・{2:,.0f}円安｜{3}".format(
+    return "【{0}】日経平均が週間{1:+}%・{2:,.0f}{3}｜{4}".format(
         data["title_label"], m["weekly_change_pct"],
-        abs(m["weekly_change_yen"]), tail)
+        abs(m["weekly_change_yen"]), direction, tail)
 
 
 def youtube_description(data):
@@ -114,17 +129,21 @@ def youtube_description(data):
     lead = data.get("youtube_lead",
                     "紹介する{0}銘柄は、いずれも10月末〜11月の決算で上方修正や好調な見通しを発表した銘柄で、"
                     "今週の下げは市場全体の調整によるものです。".format(len(data["picks"])))
-    parts.append("{0}、{1}は{2}から{3}へ、1週間で{4}%下落しました。{5}。"
-                 "{6}\n".format(
+    parts.append("{0}、{1}は{2}から{3}へ、1週間で{4}%{5}しました。{6}。"
+                 "{7}\n".format(
                      data["week_label"], m["index"], m["prev_close_label"],
-                     m["close_label"], m["weekly_change_pct"], m["context"],
-                     lead))
+                     m["close_label"], abs(m["weekly_change_pct"]),
+                     "上昇" if m["weekly_change_pct"] >= 0 else "下落",
+                     m["context"], lead))
+    prev_d = m["prev_close_label"].split("終値")[0] + "終値"
+    close_d = m["close_label"].split("終値")[0] + "終値"
     for p in data["picks"]:
         parts.append(
             "■ {0}位 {1}（{2}・{3}）　週間 {4}%\n".format(
                 p["rank"], p["name"], p["code"], p["market"], p["weekly_change_pct"])
-            + "・株価：{0}（11/13終値）→ {1}（11/20終値）、100株で{2}\n".format(
-                _fmt_yen(p["prev_close"]), _fmt_yen(p["close"]), p["min_investment_label"])
+            + "・株価：{0}（{1}）→ {2}（{3}）、100株で{4}\n".format(
+                _fmt_yen(p["prev_close"]), prev_d,
+                _fmt_yen(p["close"]), close_d, p["min_investment_label"])
             + "・事業：{0}\n".format(p["business_line"])
             + "・下落の理由：{0}\n".format("／".join(p["reason_lines"]))
             + "・注意点：{0}\n".format("／".join(p["caution_lines"])))
@@ -145,10 +164,11 @@ def youtube_description(data):
 
 def instagram_caption(data):
     m = data["market"]
+    direction, arrow = _market_direction(m)
     lines = []
     lines.append("【{0}】\n".format(data["title_label"]))
-    lines.append("日経平均が1週間で{0}%・{1:,.0f}円安になった今週📉\n".format(
-        m["weekly_change_pct"], abs(m["weekly_change_yen"])))
+    lines.append("日経平均が1週間で{0:+}%・{1:,.0f}{2}になった今週{3}\n".format(
+        m["weekly_change_pct"], abs(m["weekly_change_yen"]), direction, arrow))
     lines.append(data.get("ig_intro",
                           "米AI株安の波及で、AI・半導体株が軒並み下がりました。\n"
                           "でも紹介する5銘柄は、10月末〜11月の決算でそろって好業績を示した銘柄ばかり。\n"
@@ -163,10 +183,11 @@ def instagram_caption(data):
 
 
 def publish_guide(data, caption):
+    date_jp = _fmt_date_jp(data["checked_date"])
     return (
-        "【手動公開ガイド】{0}（61秒版・2026年11月20日作成{1}）\n".format(
-            data["title_label"], data.get("guide_suffix", ""))
-        + "投稿予定：TikTok 金曜20:00（2026年11月20日）\n"
+        "【手動公開ガイド】{0}（61秒版・{1}作成{2}）\n".format(
+            data["title_label"], date_jp, data.get("guide_suffix", ""))
+        + "投稿予定：TikTok 金曜20:00（{0}）\n".format(date_jp)
         + "\n■ TikTok\nキャプション（そのままコピーして貼り付け）\n" + caption + "\n"
         + "\n投稿設定\n"
         + "公開範囲: 全員に公開\n"
