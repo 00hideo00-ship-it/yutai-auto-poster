@@ -25,8 +25,20 @@ BANNED = factcheck.BANNED_PHRASES
 
 def detail_gate(data):
     """Extra gate for the long cut: every pick needs 5 verified detail
-    lines that fit the card (<=24 chars) with no banned phrases."""
+    lines that fit the card (<=24 chars) with no banned phrases, plus a
+    one-line conclusion at the head (Hide's rule, 2026-11-23) and a
+    title hook / purpose line (Hide's rules, 2026-11-19 / 2026-11-30)."""
     errors = []
+    for field in ("title_hook", "title_purpose"):
+        v = data.get(field, "")
+        if not v:
+            errors.append(f"missing top-level field {field} (title hook / purpose line)")
+        elif len(v) > 30:
+            errors.append(f"{field} too long ({len(v)} chars): {v}")
+        else:
+            for b in BANNED:
+                if b in v:
+                    errors.append(f"banned phrase '{b}' in {field}: {v}")
     for i, p in enumerate(data.get("picks", []), 1):
         lines = p.get("detail_lines")
         if not lines or len(lines) != 5:
@@ -38,6 +50,22 @@ def detail_gate(data):
             for b in BANNED:
                 if b in ln:
                     errors.append(f"pick {i} ({p.get('name')}): banned phrase '{b}' in: {ln}")
+        conclusion = p.get("conclusion", "")
+        if not conclusion:
+            errors.append(f"pick {i} ({p.get('name')}): missing conclusion (one-line takeaway)")
+        elif len(conclusion) > 24:
+            errors.append(f"pick {i} ({p.get('name')}): conclusion too long ({len(conclusion)} chars): {conclusion}")
+        else:
+            for b in BANNED:
+                if b in conclusion:
+                    errors.append(f"pick {i} ({p.get('name')}): banned phrase '{b}' in conclusion: {conclusion}")
+        note = p.get("note", "")
+        if len(note) > 80:
+            errors.append(f"pick {i} ({p.get('name')}): note too long ({len(note)} chars): {note}")
+        else:
+            for b in BANNED:
+                if b in note:
+                    errors.append(f"pick {i} ({p.get('name')}): banned phrase '{b}' in note: {note}")
     return errors
 
 
@@ -77,15 +105,22 @@ def youtube_title(data):
 
 def youtube_description(data):
     lines = [f"{data['month_label']}の株主優待から、個人投資家に人気の5銘柄を紹介します。",
-             f"権利付き最終日は{data['rights_last_day_label']}です。", ""]
+             f"権利付き最終日（買う期限）は{data['rights_last_day_label']}です。", ""]
     for i, p in enumerate(data["picks"], 1):
         lines.append(f"{i}. {p['name']}（{p['code']}）")
+        if p.get("conclusion"):
+            lines.append(f"結論：{p['conclusion']}")
         for ln in p["detail_lines"]:
             lines.append(f"・{ln}")
         lines.append("")
-    lines += ["※楽天グループの優待内容は前回実績です（今期分は未発表・発表後に要確認）",
-              "※すかいらーくHDは2027年6月末分から6か月以上の継続保有が必要になります（2026年11月12日発表）",
-              f"※数値は各社IR・楽天証券トウシル等で確認（{data['checked_date']}時点）。優待は変更される場合があります",
+    for p in data["picks"]:
+        if any("前回実績" in ln for ln in p.get("detail_lines", [])):
+            lines.append(f"※{p['name']}の優待内容は前回実績です（今期分は未発表・発表後に要確認）")
+        if p.get("note"):
+            lines.append(f"※{p['name']}：{p['note']}")
+        elif not p.get("eligible_this_year") and p.get("holding_years_required", 0) > 0:
+            lines.append(f"※{p['name']}は継続保有が必要なため、今回買っても今回の優待は対象外です")
+    lines += [f"※数値は各社IR・楽天証券トウシル等で確認（{data['checked_date']}時点）。優待は変更される場合があります",
               "※本動画は銘柄紹介であり投資推奨ではありません", "",
               "▼お役立ちリンク集（SNSまとめ）",
               LANDING_URL,
@@ -99,14 +134,24 @@ def youtube_description(data):
 
 def instagram_caption(data):
     names = "、".join(p["name"] for p in data["picks"])
-    return (f"【{data['month_label']}株主優待】おすすめ5選\n\n"
-            f"権利付き最終日は{data['rights_last_day_label']}だよ。\n"
-            f"{names}\n\n"
-            "今年から対象なのは、すかいらーくHDと楽天グループの2つだけ。\n"
-            "ヤマハ発動機・キリンHD・ヒューリックは継続保有が必要だから、来年以降に向けた仕込み枠だよ。\n"
-            "楽天グループの優待内容は前回実績（今期分は未発表）だから、発表後に確認してね。\n\n"
-            "※本動画は銘柄紹介であり投資推奨ではありません。優待は変更される場合があります\n\n"
-            f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者 #資産形成 #お金の勉強")
+    eligible = [p["name"] for p in data["picks"] if p["eligible_this_year"]]
+    holding = [p["name"] for p in data["picks"] if not p["eligible_this_year"]]
+    lines = [f"【{data['month_label']}株主優待】おすすめ5選", "",
+             f"買う期限は{data['rights_last_day_label']}だよ。",
+             names, ""]
+    if eligible and holding:
+        lines.append(f"今回買って今回もらえるのは、{'、'.join(eligible)}の{len(eligible)}銘柄。")
+        lines.append(f"{'、'.join(holding)}は継続保有が必要だから、将来に向けた仕込み枠だよ。")
+    elif holding:
+        lines.append("今回は継続保有が必要な銘柄が中心。将来に向けた仕込み枠だよ。")
+    else:
+        lines.append("5銘柄とも、今回買えば今回の優待がもらえるよ。")
+    for p in data["picks"]:
+        if any("前回実績" in ln for ln in p.get("detail_lines", [])):
+            lines.append(f"{p['name']}の優待内容は前回実績（今期分は未発表）だから、発表後に確認してね。")
+    lines += ["", "※本動画は銘柄紹介であり投資推奨ではありません。優待は変更される場合があります", "",
+              f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者 #資産形成 #お金の勉強"]
+    return "\n".join(lines)
 
 
 def publish_guide(data, caption):

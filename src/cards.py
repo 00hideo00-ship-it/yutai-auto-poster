@@ -60,7 +60,7 @@ def _footer(d, text="※投資推奨ではありません・優待は変更さ�
     d.text((W // 2, H - 42), text, font=F(REG, 21), fill=(255, 255, 255), anchor="mm")
 
 def list_card(data, out):
-    img, d = _base(f"{data['month_label']}優待 5選", f"権利付き最終日 {data['rights_last_day_label']}")
+    img, d = _base(f"{data['month_label']}優待 5選", f"買う期限は{data['rights_last_day_label']}まで")
     _rows(d, data["picks"], "benefit_lines")
     _footer(d)
     img.save(out); return out
@@ -119,7 +119,9 @@ def build_all(data, outdir):
 
 def title_card(data, out):
     """Opening title card (Hide's rule, 2026-11-15): the video title is
-    centered on screen so viewers know the topic immediately."""
+    centered on screen so viewers know the topic immediately. The first
+    3 seconds carry a concrete hook (amount / deadline) plus the video's
+    purpose in plain words (Hide's rules, 2026-11-19 / 2026-11-30)."""
     img = Image.new("RGB", (W, H), (29, 140, 248))
     d = ImageDraw.Draw(img, "RGBA")
     random.seed(3)
@@ -127,13 +129,27 @@ def title_card(data, out):
         x, y = random.randint(-40, W), random.randint(-40, H)
         r = random.randint(8, 42)
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 26))
+    hook = data.get("title_hook", "")
+    if hook:
+        d.rounded_rectangle([36, 296, 684, 368], radius=36, fill=(250, 204, 21))
+        size = 32
+        while size > 18 and d.textlength(hook, font=F(BOLD, size)) > 600:
+            size -= 2
+        d.text((W // 2, 332), hook, font=F(BOLD, size), fill=(17, 24, 39), anchor="mm")
     d.rounded_rectangle([36, 400, 684, 880], radius=36, fill=(255, 255, 255))
     d.text((W // 2, 552), f"{data['month_label']}の株主優待", font=F(BOLD, 72),
            fill=(239, 68, 68), anchor="mm")
     d.text((W // 2, 672), "5選", font=F(BOLD, 88), fill=(239, 68, 68), anchor="mm")
     d.rounded_rectangle([120, 756, 600, 830], radius=37, fill=(30, 64, 175))
-    d.text((W // 2, 793), f"権利付き最終日 {data['rights_last_day_label']}",
+    d.text((W // 2, 793), f"買う期限 {data['rights_last_day_label']}",
            font=F(BOLD, 28), fill=(255, 255, 255), anchor="mm")
+    purpose = data.get("title_purpose", "")
+    if purpose:
+        size = 30
+        while size > 18 and d.textlength(purpose, font=F(BOLD, size)) > 600:
+            size -= 2
+        d.text((W // 2, 936), purpose, font=F(BOLD, size), fill=(255, 255, 255),
+               anchor="mm", stroke_width=4, stroke_fill=(17, 24, 39))
     _footer(d)
     img.save(out); return out
 
@@ -141,7 +157,8 @@ def title_card(data, out):
 
 def detail_card(data, pick, idx, out):
     """One per-pick detail card for the 61s version, in the yutai pop
-    style: blue background, white boxes with the row color as a bullet."""
+    style: blue background, white boxes with the row color as a bullet.
+    The one-line conclusion sits at the head (Hide's rule, 2026-11-23)."""
     img = Image.new("RGB", (W, H), (29, 140, 248))
     d = ImageDraw.Draw(img, "RGBA")
     random.seed(3)
@@ -149,18 +166,35 @@ def detail_card(data, pick, idx, out):
         x, y = random.randint(-40, W), random.randint(-40, H)
         r = random.randint(8, 42)
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 26))
-    d.text((W // 2, 78), f"{pick['name']} ({pick['code']})", font=F(BOLD, 46),
+    title = f"{pick['name']} ({pick['code']})"
+    tsize = 46
+    while tsize > 24 and d.textlength(title, font=F(BOLD, tsize)) > 660:
+        tsize -= 2
+    d.text((W // 2, 78), title, font=F(BOLD, tsize),
            fill=(239, 68, 68), anchor="mm", stroke_width=7, stroke_fill=(255, 255, 255))
     d.rounded_rectangle([40, 118, 680, 178], radius=30, fill=(30, 64, 175))
     d.text((W // 2, 148), f"{data['month_label']}優待 {idx + 1}／5", font=F(BOLD, 30),
            fill=(255, 255, 255), anchor="mm")
     color = COLORS[idx % len(COLORS)]
-    y = 210
+    conclusion = pick.get("conclusion", "")
+    if conclusion:
+        d.rounded_rectangle([36, 196, 684, 254], radius=24, fill=(254, 240, 138))
+        text = "結論：" + conclusion
+        size = 30
+        while size > 18 and d.textlength(text, font=F(BOLD, size)) > 600:
+            size -= 2
+        d.text((60, 225), text, font=F(BOLD, size), fill=(17, 24, 39), anchor="lm")
+        y, box_h, step = 272, 140, 154
+    else:
+        y, box_h, step = 210, 150, 168
     for ln in pick["detail_lines"]:
-        d.rounded_rectangle([36, y, 684, y + 150], radius=24, fill=(255, 255, 255))
-        d.ellipse([64, y + 58, 98, y + 92], fill=color + (255,))
-        d.text((122, y + 75), ln, font=F(BOLD, 31), fill=(17, 24, 39), anchor="lm")
-        y += 168
+        d.rounded_rectangle([36, y, 684, y + box_h], radius=24, fill=(255, 255, 255))
+        d.ellipse([64, y + box_h // 2 - 17, 98, y + box_h // 2 + 17], fill=color + (255,))
+        size = 31
+        while size > 18 and d.textlength(ln, font=F(BOLD, size)) > 556:
+            size -= 1
+        d.text((122, y + box_h // 2), ln, font=F(BOLD, size), fill=(17, 24, 39), anchor="lm")
+        y += step
     _footer(d)
     img.save(out); return out
 

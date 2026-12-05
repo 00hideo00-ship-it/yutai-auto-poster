@@ -59,12 +59,15 @@ def build_video(data, outdir):
 
 def caption_for(data):
     names = "、".join(p["name"] for p in data["picks"])
-    return (f"【{data['month_label']}株主優待】おすすめ5選\n"
-            f"権利付き最終日は{data['rights_last_day_label']}！\n"
-            f"{names}\n"
-            f"※楽天グループの優待内容は前回実績です（今期分は発表後に要確認）\n"
-            f"※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください\n"
-            f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者")
+    lines = [f"【{data['month_label']}株主優待】おすすめ5選",
+             f"買う期限（権利付き最終日）は{data['rights_last_day_label']}！",
+             names]
+    for p in data["picks"]:
+        if any("前回実績" in ln for ln in p.get("detail_lines", [])):
+            lines.append(f"※{p['name']}の優待内容は前回実績です（今期分は発表後に要確認）")
+    lines += ["※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください",
+              f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者"]
+    return "\n".join(lines)
 
 
 def publish_guide(data, caption):
