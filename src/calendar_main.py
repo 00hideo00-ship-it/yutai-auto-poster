@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Weekly rights-date calendar video (61s, orange x cream, badge「今週」).
+"""Weekly rights-date calendar video (71s, orange x cream, badge「今週」).
 
-Structure: title (6s) -> one detail card per pick (11s each) ->
-next-week preview (11s) -> summary checklist (11s) = 61s.
+Structure: title (8s) -> notice / stock cards -> preview -> summary (11s)
+= 71s. The summary card starts at 60s (Hide's rule, 2026-12-05): the
+title, notice/stock and preview cards total 60s before it, so the total
+grows past 61s instead of pulling the summary earlier.
 BGM: G major, ~112 BPM (music.CALENDAR_THEME).
 No posting here: Hide publishes manually, same as the other series.
 Usage:
@@ -16,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import calendar_factcheck, calendar_cards, music  # noqa: E402
 
-SEGMENTS = [6, 11, 11, 11, 11, 11]  # title, 3 stock cards, preview, summary = 61s
+SEGMENTS = [8, 14, 13, 13, 12, 11]  # title 8, card2 14, card3 13, card4 13, preview 12, summary 11 = 71s; summary starts at 60s
 TOTAL = sum(SEGMENTS)
 
 
@@ -44,12 +46,12 @@ def build_video(data, outdir):
     dur = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", video]).decode().strip()
-    if not (61.0 <= float(dur) <= 63.0):
-        raise RuntimeError(f"video duration {dur}s is not in 61-63s")
+    if not (61.0 <= float(dur) <= 75.0):
+        raise RuntimeError(f"video duration {dur}s is not in 61-75s")
     probe = os.path.join(outdir, "probe")
     os.makedirs(probe, exist_ok=True)
-    # title 3s, stocks 11/22/33s, preview 45s, summary 56s
-    for t in (3, 11, 22, 33, 45, 56):
+    # title 4s, notice 15s, stocks 28/41s, preview 54s, summary 65s
+    for t in (4, 15, 28, 41, 54, 65):
         subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(t),
                         "-i", video, "-frames:v", "1", "-q:v", "4",
                         os.path.join(probe, f"frame_{t}s.jpg")], check=True)
