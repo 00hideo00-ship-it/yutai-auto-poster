@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cards (720x1280) for the weekly deep-dive series (1 stock, 61s).
+"""Cards (720x1280) for the weekly deep-dive series (1 stock, 71s).
 
 Fixed deep-dive design (Hide's decision): dark navy x light blue,
 round badge with 「深掘り」 in the header of every card. Same layout

@@ -3,12 +3,14 @@
 
 Editions: Skylark HD (3197, 2026-11-17, angle (a) benefit),
 Hulic (3003, 2026-11-24, angle (b) dividend).
-Structure (61s): title 4s, basic info 6s, deep-dive cards 4 x 8s,
-caution 8s, summary 11s. Dark navy x light blue cards, badge,
+Structure (71s): title 4s, basic info 6s, deep-dive cards 4 x 10s,
+caution 10s, summary 11s. The summary card starts at 60s (Hide's rule,
+2026-12-05): the title, basic and deep cards total 60s before it, so
+the total is 71s. Dark navy x light blue cards, badge,
 chill F-major BGM at 92 BPM (DEEPDIVE_THEME). No posting;
 Hide publishes manually.
 Usage:
-  python3 src/deepdive_main.py --file data/deepdive_2026-11-24.json
+  python3 src/deepdive_main.py --file data/deepdive_2026-12-08.json
 """
 import argparse, json, os, re, subprocess, sys
 
@@ -16,7 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import deepdive_factcheck, deepdive_cards, music  # noqa: E402
 
-SEGMENTS = [4, 6, 8, 8, 8, 8, 8, 11]  # title, basic, deep x4, caution, summary = 61s
+SEGMENTS = [4, 6, 10, 10, 10, 10, 10, 11]  # title, basic, deep x4, caution, summary = 71s; summary starts at 60s
+TOTAL = sum(SEGMENTS)
 LANDING_URL = ("https://muse.ai/s/tou-zi-da-hao-ki-shou-kemin-pezi-xop6xzxuxsng8w8/"
                "k3ru9cej7TKfxuaIdLAMDCxtN-lr54HyOVmqpbWFP2s")
 DISCLAIMER = "※本動画は銘柄紹介であり投資推奨ではありません。優待・配当は変更される場合があります"
@@ -24,28 +27,28 @@ DISCLAIMER = "※本動画は銘柄紹介であり投資推奨ではありませ
 
 def build_video(data, outdir):
     card_paths = deepdive_cards.build_all_long(data, os.path.join(outdir, "cards"))
-    bgm = music.make_bgm(os.path.join(outdir, "bgm.wav"), dur=61.0, **music.DEEPDIVE_THEME)
-    video = os.path.join(outdir, f"deepdive-{data['slug']}_tiktok_61s_v1.mp4")
+    bgm = music.make_bgm(os.path.join(outdir, "bgm.wav"), dur=float(TOTAL), **music.DEEPDIVE_THEME)
+    video = os.path.join(outdir, f"deepdive-{data['slug']}_tiktok_{TOTAL}s_v1.mp4")
     inputs = "".join(f"[{i}:v]fps=30,format=yuv420p[v{i}];" for i in range(len(card_paths)))
     concat = "".join(f"[v{i}]" for i in range(len(card_paths)))
     fc = (f"{inputs}{concat}concat=n={len(card_paths)}:v=1:a=0[v];"
-          f"[{len(card_paths)}:a]atrim=0:61,afade=t=out:st=59:d=2,"
+          f"[{len(card_paths)}:a]atrim=0:{TOTAL},afade=t=out:st={TOTAL - 2}:d=2,"
           "aformat=sample_rates=44100:channel_layouts=stereo[a]")
     cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error"]
     for path, dur in zip(card_paths, SEGMENTS):
         cmd += ["-loop", "1", "-t", str(dur), "-i", path]
     cmd += ["-i", bgm, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-            "-c:a", "aac", "-b:a", "160k", "-t", "61", video]
+            "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), video]
     subprocess.run(cmd, check=True)
     dur = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", video]).decode().strip()
-    if not (61.0 <= float(dur) <= 63.0):
-        raise RuntimeError(f"video duration {dur}s is not 61s")
+    if not (float(TOTAL) <= float(dur) <= float(TOTAL) + 2.0):
+        raise RuntimeError(f"video duration {dur}s is not {TOTAL}s")
     probe = os.path.join(outdir, "probe")
     os.makedirs(probe, exist_ok=True)
-    for t in (2, 7, 14, 22, 30, 38, 46, 56):
+    for t in (2, 7, 15, 25, 35, 45, 55, 65):
         subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(t),
                         "-i", video, "-frames:v", "1", "-q:v", "4",
                         os.path.join(probe, f"frame_{t}s.jpg")], check=True)
@@ -136,7 +139,7 @@ def instagram_caption(data):
 def publish_guide(data, caption):
     s = data["stock"]
     sources = "、".join(src["label"] for src in data["sources"])
-    return (f"【手動公開ガイド】{s['name']} 深掘り（61秒版・{data['created_date_label']}作成）\n"
+    return (f"【手動公開ガイド】{s['name']} 深掘り（{TOTAL}秒版・{data['created_date_label']}作成）\n"
             f"投稿予定：TikTok 水曜20:00（{data['post_date_label']}）\n"
             f"\n■ TikTok\nキャプション（そのままコピーして貼り付け）\n{caption}\n"
             f"\n投稿設定\n"
@@ -183,7 +186,7 @@ def main():
     video = build_video(data, outdir)
     caption = caption_for(data)
     package = {"series": "deepdive", "tag": tag, "video": video,
-               "caption": caption, "duration_sec": 61, "fact_check": "passed",
+               "caption": caption, "duration_sec": TOTAL, "fact_check": "passed",
                "probe_frames": os.path.join(outdir, "probe")}
     print(f"video built: {video}")
     with open(os.path.join(outdir, "post_package.json"), "w", encoding="utf-8") as f:

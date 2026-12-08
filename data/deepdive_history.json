@@ -26,6 +26,15 @@
    "name": "カゴメ",
    "tag": "2026-12-01",
    "video": "deepdive-kagome-2811_tiktok_61s_v1.mp4"
+  },
+  {
+   "angle": "b",
+   "angle_label": "配当の実績",
+   "code": "4848",
+   "date": "2026-12-08",
+   "name": "フルキャストHD",
+   "tag": "2026-12-08",
+   "video": "deepdive-fullcast-4848_tiktok_71s_v1.mp4"
   }
  ],
  "rotation_rule": "直近の月次5選（優待・配当株）の採用銘柄や主要な優待・配当銘柄からローテーション。過去に取り上げた銘柄は原則6か月は繰り返さない",
