@@ -29,13 +29,16 @@ import bargain_factcheck
 import bargain_cards
 import music
 
-SEGMENTS = [6, 7, 7, 7, 7, 7, 7, 13]  # title, list, stocks x5, summary = 61s
-
-
 def segments_for(data):
-    """Title 6s + list 7s + 7s per stock + summary fills the rest of 61s."""
+    """Title 6s + list 7s + detail cards + summary 11s.
+
+    Hide's rule (2026-12-05): the summary card must start at 60s or later,
+    so detail cards are lengthened (10s each for 5 picks -> summary starts
+    at 63s, total 74s) instead of pulling the summary before 60s.
+    """
     n = len(data["picks"])
-    return [6, 7] + [7] * n + [61 - 13 - 7 * n]
+    detail = max(10, -(-47 // n))  # 13 + detail*n >= 60
+    return [6, 7] + [detail] * n + [11]
 LANDING_URL = ("https://muse.ai/s/tou-zi-da-hao-ki-shou-kemin-pezi-xop6xzxuxsng8w8/"
                "k3ru9cej7TKfxuaIdLAMDCxtN-lr54HyOVmqpbWFP2s")
 VIDEO_NAME = "bargain-2026-11-20_tiktok_61s_v1.mp4"
@@ -49,30 +52,31 @@ def _fmt_yen(v):
 
 def build_video(data, outdir, video_name=None):
     card_paths = bargain_cards.build_all_long(data, os.path.join(outdir, "cards"))
-    bgm = music.make_bgm(os.path.join(outdir, "bgm.wav"), dur=61.0, **music.BARGAIN_THEME)
-    video = os.path.join(outdir, video_name or VIDEO_NAME)
     segments = segments_for(data)
+    total = sum(segments)
+    bgm = music.make_bgm(os.path.join(outdir, "bgm.wav"), dur=float(total), **music.BARGAIN_THEME)
+    video = os.path.join(outdir, video_name or VIDEO_NAME)
     inputs = "".join("[{0}:v]fps=30,format=yuv420p[v{0}];".format(i) for i in range(len(card_paths)))
     concat = "".join("[v{0}]".format(i) for i in range(len(card_paths)))
     fc = (inputs + concat + "concat=n={0}:v=1:a=0[v];".format(len(card_paths))
-          + "[{0}:a]atrim=0:61,afade=t=out:st=59:d=2,".format(len(card_paths))
+          + "[{0}:a]atrim=0:{1},afade=t=out:st={2}:d=2,".format(len(card_paths), total, total - 2)
           + "aformat=sample_rates=44100:channel_layouts=stereo[a]")
     cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error"]
     for path, dur in zip(card_paths, segments):
         cmd += ["-loop", "1", "-t", str(dur), "-i", path]
     cmd += ["-i", bgm, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-            "-c:a", "aac", "-b:a", "160k", "-t", "61", video]
+            "-c:a", "aac", "-b:a", "160k", "-t", str(total), video]
     subprocess.run(cmd, check=True)
     dur = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", video]).decode().strip()
-    if not (61.0 <= float(dur) <= 63.0):
-        raise RuntimeError("video duration {0}s is not 61s".format(dur))
+    if not (total - 0.5 <= float(dur) <= total + 0.5) or sum(segments[:-1]) < 60:
+        raise RuntimeError("video duration {0}s / summary start {1}s violates rules".format(dur, sum(segments[:-1])))
     probe = os.path.join(outdir, "probe")
     os.makedirs(probe, exist_ok=True)
-    n = len(data["picks"])
-    probe_times = [3, 9] + [16 + 7 * i for i in range(n)] + [54]
+    starts = [sum(segments[:i]) for i in range(len(segments))]
+    probe_times = [starts[i] + segments[i] // 2 for i in range(len(segments))]
     for t in probe_times:
         subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(t),
                         "-i", video, "-frames:v", "1", "-q:v", "4",
@@ -185,8 +189,8 @@ def instagram_caption(data):
 def publish_guide(data, caption):
     date_jp = _fmt_date_jp(data["checked_date"])
     return (
-        "【手動公開ガイド】{0}（61秒版・{1}作成{2}）\n".format(
-            data["title_label"], date_jp, data.get("guide_suffix", ""))
+        "【手動公開ガイド】{0}（{1}秒版・{2}作成{3}）\n".format(
+            data["title_label"], sum(segments_for(data)), date_jp, data.get("guide_suffix", ""))
         + "投稿予定：TikTok 金曜20:00（{0}）\n".format(date_jp)
         + "\n■ TikTok\nキャプション（そのままコピーして貼り付け）\n" + caption + "\n"
         + "\n投稿設定\n"
@@ -242,7 +246,7 @@ def main():
     video = build_video(data, outdir, video_name=args.video_name)
     caption = caption_for(data)
     package = {"series": "bargain", "tag": tag, "video": video,
-               "caption": caption, "duration_sec": 61, "fact_check": "passed",
+               "caption": caption, "duration_sec": sum(segments_for(data)), "fact_check": "passed",
                "probe_frames": os.path.join(outdir, "probe")}
     print("video built: {0}".format(video))
     with open(os.path.join(outdir, "post_package.json"), "w", encoding="utf-8") as f:
