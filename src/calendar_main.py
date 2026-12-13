@@ -85,8 +85,9 @@ def shorts_title(data):
     if data.get("no_rights_this_week"):
         return ("【株主優待カレンダー】今週は期限が来る銘柄なし！"
                 f"次は{_short_label(data['picks'][0])}｜QUOカード500円＆50%割引クーポン")
+    hook = data.get("shorts_hook", "優待・配当の期限をチェック")
     return (f"【今週の権利確定日カレンダー】{data['picks'][0]['rights_label']}までに買えば優待ゲット！"
-            f"100株で年4,000円分の食事券も")
+            f"{hook}")
 
 
 def shorts_description(data, caption):
@@ -98,6 +99,10 @@ def shorts_description(data, caption):
     if data.get("no_rights_this_week"):
         lines.append(f"今週（{data['week_label']}）は、株主優待の期限が来る銘柄がありません。")
         lines.append(f"次の買う期限は{data['picks'][0]['rights_label']}（12月20日基準の2銘柄）と{data['next_week']['rights_label']}（12月末組）です。")
+        lines.append("")
+    else:
+        lines.append(f"今週（{data['week_label']}）の買う期限は{data['picks'][0]['rights_label']}15:30までです。")
+        lines.append("12月末組（12/28）より早い期限なので注意してください。")
         lines.append("")
     for p in data["picks"]:
         lines.append(f"■ {p['name']}（{p['code']}・東証）　買う期限 {p['rights_label']}")

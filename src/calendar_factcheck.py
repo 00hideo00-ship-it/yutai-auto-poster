@@ -30,12 +30,12 @@ def check(data, today=None):
         ws = we = None
     codes = set()
     no_rights = bool(data.get("no_rights_this_week"))
-    if no_rights:
+    if no_rights or data.get("overview"):
         # Zero-rights week (e.g. 2026-11-30): picks are the NEXT deadlines
         # being featured, so their rights dates must fall after this week
         # and no later than the next_week preview date. The notice card
         # states the week's conclusion (no deadline this week).
-        notice = data.get("notice", {})
+        notice = data.get("notice") or data.get("overview", {})
         for field in ("header", "conclusion", "boxes"):
             if not notice.get(field):
                 errors.append(f"no_rights_this_week: missing notice.{field}")
@@ -95,6 +95,12 @@ def check(data, today=None):
                     errors.append(f"pick {i} ({p.get('name')}): rights_date {rd} outside week {ws}..{we}")
         except ValueError:
             errors.append(f"pick {i} ({p.get('name')}): rights_date is not YYYY-MM-DD")
+        concl = str(p.get("conclusion", ""))
+        if concl and len(concl) > 24:
+            errors.append(f"pick {i} ({p.get('name')}): conclusion too long for card ({len(concl)} chars)")
+        for b in BANNED_PHRASES:
+            if b in concl:
+                errors.append(f"pick {i} ({p.get('name')}): banned phrase '{b}' in conclusion")
         lines = p.get("benefit_lines", [])
         if len(lines) != 2:
             errors.append(f"pick {i} ({p.get('name')}): benefit_lines must have exactly 2 lines")
