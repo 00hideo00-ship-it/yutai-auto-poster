@@ -168,25 +168,31 @@ def detail_card(pick, idx, out):
                    title_size=40)
     y = 212
     c = ROW_COLORS[idx % len(ROW_COLORS)]
+    # 0) 結論（カードの頭に1行、2026-11-23 Hide指示）
+    if pick.get("conclusion"):
+        d.rounded_rectangle([28, y, 692, y + 70], radius=22, fill=GREEN + (255,))
+        d.text((W // 2, y + 35), pick["conclusion"], font=F(BOLD, 31),
+               fill=(255, 255, 255), anchor="mm")
+        y += 82
     # 1) 最低投資額
-    y = _info_box(d, y, 168, c, "最低投資額（100株）", [
+    y = _info_box(d, y, 150, c, "最低投資額（100株）", [
         (f"{pick['min_investment_label']}", 40, NAME),
         (f"株価 {pick['price_yen']:,}円（{pick['price_date_label']}）", 26, BODY),
-    ]) + 16
+    ]) + 12
     # 2) 権利確定月
-    y = _info_box(d, y, 168, ROW_COLORS[(idx + 1) % len(ROW_COLORS)], "権利確定月", [
+    y = _info_box(d, y, 150, ROW_COLORS[(idx + 1) % len(ROW_COLORS)], "権利確定月", [
         (f"{pick['rights_label']}", 40, NAME),
         ("年2回の配当", 26, BODY),
-    ]) + 16
+    ]) + 12
     # 3) 増配・安定の実績（stability_note を折り返し表示）
     note_lines = _wrap(d, pick["stability_note"], F(BOLD, 30), 600)
-    y = _info_box(d, y, 210, ROW_COLORS[(idx + 2) % len(ROW_COLORS)], "増配・安定の実績",
-                  [(ln, 30, BODY) for ln in note_lines[:3]]) + 16
+    y = _info_box(d, y, 196, ROW_COLORS[(idx + 2) % len(ROW_COLORS)], "増配・安定の実績",
+                  [(ln, 30, BODY) for ln in note_lines[:3]]) + 12
     # 4) 注目ポイント
-    y = _info_box(d, y, 168, ROW_COLORS[(idx + 3) % len(ROW_COLORS)], "注目ポイント",
-                  [(ln, 30, BODY) for ln in pick["point_lines"]]) + 16
+    y = _info_box(d, y, 150, ROW_COLORS[(idx + 3) % len(ROW_COLORS)], "注目ポイント",
+                  [(ln, 30, BODY) for ln in pick["point_lines"]]) + 12
     # 5) 利回りの根拠（年間配当 ÷ 株価）
-    y = _info_box(d, y, 150, ROW_COLORS[(idx + 4) % len(ROW_COLORS)], "利回りの根拠", [
+    y = _info_box(d, y, 140, ROW_COLORS[(idx + 4) % len(ROW_COLORS)], "利回りの根拠", [
         (f"年間配当 {pick['annual_dividend_label']} ÷ 株価 {pick['price_yen']:,}円", 30, NAME),
         (f"＝ {pick['yield_pct']}%　※配当は会社予想を含みます", 26, BODY),
     ])
@@ -222,15 +228,20 @@ def title_card(data, out):
         x, y = random.randint(20, W - 20), random.randint(220, H - 60)
         r = random.randint(9, 17)
         d.ellipse([x - r, y - r, x + r, y + r], outline=(232, 168, 18, 110), width=3)
-    d.rounded_rectangle([36, 400, 684, 880], radius=36, fill=GREEN + (255,))
+    d.rounded_rectangle([36, 380, 684, 920], radius=36, fill=GREEN + (255,))
     _coin(d, 646, 76, 37)
-    d.text((W // 2, 552), data["title_label"], font=F(BOLD, 88), fill=GOLD_LIGHT,
+    d.text((W // 2, 512), data["title_label"], font=F(BOLD, 88), fill=GOLD_LIGHT,
            anchor="mm", stroke_width=6, stroke_fill=GREEN_DARK)
-    d.text((W // 2, 672), "5選", font=F(BOLD, 88), fill=GOLD_LIGHT,
+    d.text((W // 2, 632), "5選", font=F(BOLD, 88), fill=GOLD_LIGHT,
            anchor="mm", stroke_width=6, stroke_fill=GREEN_DARK)
-    d.rounded_rectangle([120, 756, 600, 830], radius=37, fill=GOLD + (255,))
-    d.text((W // 2, 793), data["list_subtitle"], font=F(BOLD, 28),
+    d.rounded_rectangle([120, 706, 600, 780], radius=37, fill=GOLD + (255,))
+    d.text((W // 2, 743), data["list_subtitle"], font=F(BOLD, 28),
            fill=GREEN_DARK, anchor="mm")
+    if data.get("title_purpose"):
+        # 趣旨を平易な一文で（2026-11-30 Hide指示）
+        for j, ln in enumerate(_wrap(d, data["title_purpose"], F(BOLD, 31), 560)):
+            d.text((W // 2, 830 + j * 42), ln, font=F(BOLD, 31),
+                   fill=(255, 255, 255), anchor="mm")
     d.text((W // 2, H - 42), FOOTER, font=F(REG, 21), fill=GREEN_DARK, anchor="mm")
     img.save(out); return out
 

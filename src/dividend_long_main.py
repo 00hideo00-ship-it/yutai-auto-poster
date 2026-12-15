@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import dividend_factcheck, dividend_cards, dividend_main, music  # noqa: E402
 
-SEGMENTS = [4, 7, 8, 8, 8, 8, 8, 10]  # title, list, 5 detail cards, summary = 61s
+SEGMENTS = [4, 8, 10, 10, 10, 10, 10, 11]  # title, list, 5 detail cards, summary from 62s = 73s (2026-12-05 rule)
 TOTAL = sum(SEGMENTS)
 
 
@@ -43,8 +43,8 @@ def build_video(data, outdir):
         raise RuntimeError(f"video duration {dur}s is not {TOTAL}s")
     probe = os.path.join(outdir, "probe_long")
     os.makedirs(probe, exist_ok=True)
-    # title 2s, list 7s, detail cards 15/23/31/39/47s, summary 56s
-    for t in (2, 7, 15, 23, 31, 39, 47, 56):
+    # title 2s, list 8s, detail cards 17/27/37/47/57s, summary 67s
+    for t in (2, 8, 17, 27, 37, 47, 57, 67):
         subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(t),
                         "-i", video, "-frames:v", "1", "-q:v", "4",
                         os.path.join(probe, f"frame_{t}s.jpg")], check=True)
@@ -91,8 +91,7 @@ def main():
     # adding the two video files and the Shorts/Reels note.
     guide = dividend_main.publish_guide(data, caption)
     files_section = (f"■ 動画ファイル\n"
-                     f"30秒版: video.mp4（30秒）\n"
-                     f"1分超版: video_long.mp4（{TOTAL}秒）\n")
+                     f"video_long.mp4\n")
     guide = guide.replace("■ 投稿前チェック", files_section + "\n■ 投稿前チェック")
     guide_path = os.path.join(outdir, "publish_guide.txt")
     with open(guide_path, "w", encoding="utf-8") as f:

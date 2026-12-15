@@ -48,9 +48,11 @@ def build_video(data, outdir):
 
 def caption_for(data):
     names = "、".join(p["name"] for p in data["picks"])
-    return (f"【高配当株】おすすめ5選\n"
+    cheapest = min(data["picks"], key=lambda p: p["min_investment_yen"])
+    return (f"【高配当株5選】{data['list_subtitle']}！{cheapest['name']}は{cheapest['min_investment_label']}から\n"
+            f"{data.get('title_purpose', '')}\n"
             f"{names}\n"
-            f"※配当利回りは株価により変動します（本動画は{data['yield_basis_label']}）\n"
+            f"※配当利回りは株価により変動します（{data['yield_basis_label']}）\n"
             f"※配当は会社予想を含み、変更・減配される場合があります\n"
             f"※本動画は銘柄紹介であり投資推奨ではありません。配当内容・条件は各社IRでご確認ください\n"
             f"#高配当株 #配当金 #日本株 #NISA #投資初心者")
@@ -58,17 +60,38 @@ def caption_for(data):
 
 def publish_guide(data, caption):
     checked = max(p["checked_date"] for p in data["picks"])
+    cheapest = min(data["picks"], key=lambda p: p["min_investment_yen"])
+    yt_title = (f"高配当株5選｜{data['list_subtitle']}・{cheapest['min_investment_label']}から買える"
+                f"{cheapest['name']}も")
+    detail = "\n".join(
+        f"■ {p['name']}（{p['code']}）利回り{p['yield_pct']}%・年間配当{p['annual_dividend_label']}"
+        f"・100株で{p['min_investment_label']}\n　{p.get('conclusion', '')}"
+        for p in data["picks"])
+    yt_desc = (f"{data.get('title_purpose', '')}\n\n{detail}\n\n"
+               f"※配当利回りは{data['yield_basis_label']}で、株価により変動します\n"
+               f"※配当は会社予想を含み、変更・減配される場合があります\n"
+               f"※本動画は銘柄紹介であり投資推奨ではありません\n\n"
+               f"▼お役立ちリンク集（SNSまとめ）\n"
+               f"https://muse.ai/s/tou-zi-da-hao-ki-shou-kemin-pezi-xop6xzxuxsng8w8/k3ru9cej7TKfxuaIdLAMDCxtN-lr54HyOVmqpbWFP2s\n"
+               f"▼TikTok\nhttps://www.tiktok.com/@toushi_daisuki\n"
+               f"▼Instagram\nhttps://www.instagram.com/toushi_daisuki_\n\n"
+               f"#高配当株 #配当金 #日本株 #NISA #資産形成 #Shorts")
+    ig_caption = caption.replace("#高配当株 #配当金 #日本株 #NISA #投資初心者",
+                                 "#高配当株 #配当金 #日本株 #NISA #資産形成 #お金の勉強")
     return (f"【手動公開ガイド】高配当株 おすすめ5選\n"
-            f"\n■ キャプション（そのままコピーして貼り付け）\n{caption}\n"
-            f"\n■ 投稿設定\n"
+            f"\n■ TikTok\nキャプション（そのままコピーして貼り付け）\n{caption}\n"
+            f"\n投稿設定\n"
             f"公開範囲: 全員に公開\n"
             f"カバー: 動画の先頭フレーム（タイトルカード）を選択\n"
             f"コメント: 許可する\n"
             f"Duet / Stitch: 許可する（拡散用）\n"
             f"AI生成コンテンツのラベル: オン（自動生成した動画のため）\n"
             f"音楽: 動画内のオリジナルBGMのまま（TikTok側の曲は追加しない）\n"
-            f"\n■ YouTube Shorts / Instagramリール\n"
-            f"同じファイルを YouTube Shorts / Instagramリールにもそのまま投稿できます（30秒版・1分超版どちらも可）\n"
+            f"\n■ YouTube Shorts（同じファイルで投稿可）\nタイトル\n{yt_title}\n"
+            f"\n説明文\n{yt_desc}\n"
+            f"\n設定: 視聴者層は「子ども向けではない」を選択／改変されたコンテンツ（AI生成）の開示をオン／公開\n"
+            f"\n■ Instagramリール（同じファイルで投稿可）\nキャプション\n{ig_caption}\n"
+            f"\n設定: カバーは先頭フレーム（タイトルカード）／AIラベルをオン／フィードにもシェアをオン\n"
             f"\n■ 投稿前チェック\n"
             f"ファクトチェック済み（{checked}時点）\n"
             f"配当利回りの基準: {data['yield_basis_label']}\n")

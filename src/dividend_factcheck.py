@@ -57,6 +57,8 @@ def check(data, today=None):
                         errors.append(f"{label}: banned/ambiguous phrase '{b}' in: {ln}")
         if not str(p.get("source_url", "")).startswith("https://"):
             errors.append(f"{label}: source_url must be https")
+        if p.get("conclusion") and len(p["conclusion"]) > 22:
+            errors.append(f"{label}: conclusion too long for card: {p['conclusion']}")
         _check_date(p.get("checked_date", ""), label, today, errors)
         # numeric consistency: stated yield vs dividend/price, min investment
         try:

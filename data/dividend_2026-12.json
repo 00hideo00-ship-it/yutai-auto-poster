@@ -1,0 +1,155 @@
+{
+  "checked_date": "2026-12-15",
+  "list_subtitle": "全銘柄 利回り3.4%以上",
+  "picks": [
+    {
+      "annual_dividend_label": "104円",
+      "annual_dividend_yen": 104,
+      "checked_date": "2026-12-15",
+      "code": "8439",
+      "conclusion": "配当を減らさない累進配当",
+      "list_lines": [
+        "利回り 4.07%",
+        "年間配当 104円"
+      ],
+      "min_investment_label": "約25.5万円",
+      "min_investment_yen": 255450,
+      "name": "東京センチュリー",
+      "point_lines": [
+        "80円→104円へ増配予想",
+        "減らさない累進配当"
+      ],
+      "price_date_label": "2026年12月14日終値",
+      "price_yen": 2554.5,
+      "rights_label": "3月末・9月末",
+      "source_note": "配人の高配当チェック（2026/12/14時点・株価2,555円・年間配当予想104円・利回り4.07%）。株価は2026/12/14終値2,554.5円で再計算。累進配当・配当性向35%以上は中期経営計画2030",
+      "source_url": "https://stock.pet-kame-dog.com/check/8439",
+      "stability_note": "累進配当を基本とし配当性向35%以上。前期80円→今期104円へ増配予想（期初90円から上方修正）",
+      "summary_lines": [
+        "利回り4.07%・年間104円",
+        "100株で約25.5万円"
+      ],
+      "yield_pct": 4.07
+    },
+    {
+      "annual_dividend_label": "100円",
+      "annual_dividend_yen": 100,
+      "checked_date": "2026-12-15",
+      "code": "1808",
+      "conclusion": "計画期間中は累進配当を実施",
+      "list_lines": [
+        "利回り 3.85%",
+        "年間配当 100円"
+      ],
+      "min_investment_label": "約25.9万円",
+      "min_investment_yen": 259500,
+      "name": "長谷工",
+      "point_lines": [
+        "95円→100円へ増配予想",
+        "累進配当を明記"
+      ],
+      "price_date_label": "2026年12月14日終値",
+      "price_yen": 2595,
+      "rights_label": "3月末・9月末",
+      "source_note": "ミーナの配当利回りレポート（2026/12/14終値2,595円・年間配当100円会社予想・利回り3.85%）。累進配当は2031年3月期までの中期経営計画",
+      "source_url": "https://meerkatdividend.com/stocks/detail_1808",
+      "stability_note": "中期経営計画の期間中は累進配当（減らさず維持か増配）。前期95円→今期100円へ増配予想",
+      "summary_lines": [
+        "利回り3.85%・年間100円",
+        "100株で約25.9万円"
+      ],
+      "yield_pct": 3.85
+    },
+    {
+      "annual_dividend_label": "187.36円",
+      "annual_dividend_yen": 187.36,
+      "checked_date": "2026-12-15",
+      "code": "8591",
+      "conclusion": "前期の配当額が下限になる方針",
+      "list_lines": [
+        "利回り 3.6%",
+        "年間配当 187.36円"
+      ],
+      "min_investment_label": "約52.1万円",
+      "min_investment_yen": 520800,
+      "name": "オリックス",
+      "point_lines": [
+        "156円→187円へ増配予想",
+        "前期額が配当の下限"
+      ],
+      "price_date_label": "2026年12月14日終値",
+      "price_yen": 5208,
+      "rights_label": "3月末・9月末",
+      "source_note": "配人の高配当チェック（2026/12/14点検・株価5,208円・年間配当予想187.36円・利回り3.60%）。中間配当113.56円に増額決定",
+      "source_url": "https://stock.pet-kame-dog.com/check/8591",
+      "stability_note": "配当性向39%か前期156.10円の高いほうを配当とする今期方針。前期156.10円→今期187.36円へ増配予想",
+      "summary_lines": [
+        "利回り3.6%・年間187.36円",
+        "100株で約52.1万円"
+      ],
+      "yield_pct": 3.6
+    },
+    {
+      "annual_dividend_label": "24円",
+      "annual_dividend_yen": 24,
+      "checked_date": "2026-12-15",
+      "code": "5401",
+      "conclusion": "年間配当24円の下限を5年間設定",
+      "list_lines": [
+        "利回り 3.53%",
+        "年間配当 24円"
+      ],
+      "min_investment_label": "約6.8万円",
+      "min_investment_yen": 68040,
+      "name": "日本製鉄",
+      "point_lines": [
+        "配当の下限24円を明記",
+        "約6.8万円から買える"
+      ],
+      "price_date_label": "2026年12月14日終値",
+      "price_yen": 680.4,
+      "rights_label": "3月末・9月末",
+      "source_note": "SBIネオトレード証券レポート（2026/12/14・株価688.2円時点利回り3.49%・年間配当24円・下限24円を5年間）。株価は2026/12/14終値680.4円で再計算",
+      "source_url": "https://www.sbineotrade.jp/report/sbi_suzuki/20261214.html",
+      "stability_note": "連結配当性向30%程度が目安。2027年3月期から5年間は年間配当の下限を24円とする方針",
+      "summary_lines": [
+        "利回り3.53%・年間24円",
+        "100株で約6.8万円"
+      ],
+      "yield_pct": 3.53
+    },
+    {
+      "annual_dividend_label": "100円",
+      "annual_dividend_yen": 100,
+      "checked_date": "2026-12-15",
+      "code": "8316",
+      "conclusion": "毎期の増配が原則のメガバンク",
+      "list_lines": [
+        "利回り 3.44%",
+        "年間配当 100円"
+      ],
+      "min_investment_label": "約29.1万円",
+      "min_investment_yen": 290500,
+      "name": "三井住友FG",
+      "point_lines": [
+        "78.5円→100円へ増配予想",
+        "毎期増配が原則"
+      ],
+      "price_date_label": "2026年12月14日終値",
+      "price_yen": 2905,
+      "rights_label": "3月末・9月末",
+      "source_note": "LIMO記事（Yahoo!ニュース、2026/11/13中間決算）。年間配当予想100円（分割後）・累進的配当と配当性向40%・毎期増配が原則。株価は2026/12/14終値2,905円",
+      "source_url": "https://news.yahoo.co.jp/articles/c722a34fe15cdd8a5530e9961a30dad19ef77fb1",
+      "stability_note": "累進的配当と配当性向40%が方針で、毎期の増配が原則。前期78.5円→今期100円へ増配予想（分割後換算）",
+      "summary_lines": [
+        "利回り3.44%・年間100円",
+        "100株で約29.1万円"
+      ],
+      "yield_pct": 3.44
+    }
+  ],
+  "points_subtitle": "配当を減らさない方針で選出",
+  "title_label": "高配当株",
+  "title_purpose": "配当を減らさない工夫がある会社を5つ紹介します",
+  "yield_basis_label": "2026年12月14日終値ベース"
+}
