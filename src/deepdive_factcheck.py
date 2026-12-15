@@ -13,7 +13,7 @@ Checks (generic across stocks; the first edition was Skylark-specific):
   dividend yield == annual dividend / price; 100-share total return ==
   (yutai annual + dividend x 100) / investment; optional yutai-tier total
   (e.g. 300 shares) checked the same way
-- dividend history: 5 entries, all >= 0, strictly increasing, last forecast
+- dividend history: 5 entries, all >= 0, last forecast (need not increase yearly)
 - rights last day 2026-12-28 (December record, verified for this stock)
 - sources: at least 3, each with a URL and a note recording the verified fact
 - rotation: the stock must not appear in data/deepdive_history.json
@@ -114,8 +114,8 @@ def check(data, today=None, history_path=None):
         vals = [h.get("yen") for h in hist]
         if any(v is None or v < 0 for v in vals):
             errors.append(f"{label}: dividend history must be non-negative: {vals}")
-        if not all(vals[i] < vals[i + 1] for i in range(4)):
-            errors.append(f"{label}: dividend must strictly increase 2022->2026: {vals}")
+        # History need not increase every year (e.g. Yamaha Motor cut in
+        # 2025 then raised the 2026 forecast); it must match the sources.
         if not hist[-1].get("forecast"):
             errors.append(f"{label}: 2026 dividend must be marked as forecast")
         annual = vals[-1]
