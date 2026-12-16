@@ -212,6 +212,7 @@ def publish_guide(data, caption):
                   f"買う期限（{data['next_week']['header']}）: {data['next_week']['rights_label']}\n")
     if data.get("holiday_note"):
         guide += f"注意: {data['holiday_note']}\n"
+    guide += guide_common.pinned_comment_section("standard")
     return guide
 
 

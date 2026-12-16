@@ -92,7 +92,8 @@ def publish_guide(data, caption):
             f"\n設定: カバーは先頭フレーム（タイトルカード）／AIラベルをオン／フィードにもシェアをオン\n"
             f"\n■ 投稿前チェック\n"
             f"ファクトチェック済み（{checked}時点）\n"
-            f"配当利回りの基準: {data['yield_basis_label']}\n")
+            f"配当利回りの基準: {data['yield_basis_label']}\n"
+            + guide_common.pinned_comment_section("dividend"))
 
 
 def main():

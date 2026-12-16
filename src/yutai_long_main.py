@@ -159,7 +159,7 @@ def publish_guide(data, caption):
              f"\n■ Instagramリール（同じファイルで投稿可）\n"
              f"キャプション\n{instagram_caption(data)}\n\n"
              f"設定: カバーは先頭フレーム（タイトルカード）／AIラベルをオン／フィードにもシェアをオン\n")
-    return base + extra
+    return base + extra + guide_common.pinned_comment_section("dividend")
 
 
 def main():

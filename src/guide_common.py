@@ -32,3 +32,32 @@ def youtube_link_block():
 def youtube_link_lines():
     """Same block as a list of lines, for guides built line by line."""
     return youtube_link_block().split("\n")
+
+
+_PINNED = {
+    "standard": (
+        "iDeCoの節税額、自分の年収だと年いくらになるか計算できます👇\n"
+        "積立でいくら増えるか、配当で月いくらもらえるかも無料で試せます\n"
+        + LANDING_URL,
+        "iDeCoの節税額を自分の年収で計算できる無料ツールを、プロフィールのリンクに置いてます\n"
+        "積立の増え方や、配当で月いくらもらえるかの逆算もできます"),
+    "dividend": (
+        "配当で月1万円もらうには、いくら投資すればいい？\n"
+        "目標金額から必要な投資額を逆算できる無料ツールはこちら👇\n"
+        + LANDING_URL,
+        "配当で月1万円もらうにはいくら必要？\n"
+        "プロフィールのリンクの無料ツールで逆算できます"),
+}
+
+
+def pinned_comment_section(kind="standard"):
+    """Pinned-comment copy for the publish guide (post, then pin).
+
+    kind: "standard" for calendar/deepdive/bargain, "dividend" for
+    dividend/yutai/digest editions. Wording matches
+    ~/workspace/yutai-shorts/pinned-comment-templates.md (2026-12-16).
+    """
+    yt, ig = _PINNED[kind]
+    return ("\n■ 固定コメント（投稿後すぐにコメントして固定）\n"
+            "YouTube Shorts用\n" + yt + "\n\n"
+            "Instagramリール用\n" + ig + "\n")

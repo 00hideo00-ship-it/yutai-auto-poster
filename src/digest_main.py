@@ -226,7 +226,7 @@ def publish_guide(data, caption, kind=None):
              f"\n■ Instagramリール（同じファイルで投稿可）\n"
              f"キャプション\n{instagram_caption(data)}\n\n"
              f"設定: カバーは先頭フレーム（タイトルカード）／AIラベルをオン／フィードにもシェアをオン\n")
-    return base + extra
+    return base + extra + guide_common.pinned_comment_section("dividend")
 
 
 def dividend_caption(data):
@@ -304,7 +304,7 @@ def dividend_publish_guide(data, caption):
              f"ファクトチェック済み（{data['checked_date']}時点）",
              f"配当利回りの基準: {data['yield_basis_label']}",
              "probe/ の確認用フレームで全カードを目視確認すること"]
-    return chr(10).join(lines) + chr(10)
+    return chr(10).join(lines) + chr(10) + guide_common.pinned_comment_section("dividend")
 
 
 def main():

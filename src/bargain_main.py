@@ -216,6 +216,7 @@ def publish_guide(data, caption):
         + data.get("excluded_note",
                    "ソフトバンクグループ（9984）は11月10日の中間期決算で7,680億円の純損失を発表しており、"
                    "今週の下げに決算要因が含まれるため選定から外しました") + "\n"
+        + guide_common.pinned_comment_section("standard")
     )
 
 

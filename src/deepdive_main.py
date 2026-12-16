@@ -159,7 +159,8 @@ def publish_guide(data, caption):
             f"\n■ 投稿前チェック\n"
             f"ファクトチェック済み（{data['checked_date']}時点）\n"
             f"出典: {sources}\n"
-            f"注意: {data['caution_note']}優待・配当は変更される場合があります\n")
+            f"注意: {data['caution_note']}優待・配当は変更される場合があります\n"
+            + guide_common.pinned_comment_section("standard"))
 
 
 def main():
