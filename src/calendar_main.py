@@ -16,7 +16,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import calendar_factcheck, calendar_cards, music  # noqa: E402
+import calendar_factcheck, calendar_cards, guide_common, music  # noqa: E402
 
 SEGMENTS = [8, 14, 13, 13, 12, 11]  # title 8, card2 14, card3 13, card4 13, preview 12, summary 11 = 71s; summary starts at 60s
 TOTAL = sum(SEGMENTS)
@@ -71,6 +71,7 @@ def caption_for(data):
     lines.append(names)
     lines.append(data["next_week"].get(
         "caption_line", f"次回の予告：{data['next_week']['rights_label']}は月末組が本番"))
+    lines.append(guide_common.PROFILE_CTA_LINE)
     lines.append("※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください")
     lines.append("#株主優待 #権利確定日 #日本株 #投資初心者 #優待株")
     return "\n".join(lines)
@@ -123,12 +124,7 @@ def shorts_description(data, caption):
     lines.append(f"※株価は{p['price_date_label']}で確認。優待内容・配当は変更される場合があります")
     lines.append("※本動画は銘柄紹介であり投資推奨ではありません")
     lines.append("")
-    lines.append("▼お役立ちリンク集（SNSまとめ）")
-    lines.append("https://muse.ai/s/tou-zi-da-hao-ki-shou-kemin-pezi-xop6xzxuxsng8w8/k3ru9cej7TKfxuaIdLAMDCxtN-lr54HyOVmqpbWFP2s")
-    lines.append("▼TikTok")
-    lines.append("https://www.tiktok.com/@toushi_daisuki")
-    lines.append("▼Instagram")
-    lines.append("https://www.instagram.com/toushi_daisuki_")
+    lines += guide_common.youtube_link_lines()
     lines.append("")
     lines.append("#株主優待 #権利確定日 #日本株 #投資初心者 #資産形成 #Shorts")
     return "\n".join(lines)
@@ -156,6 +152,8 @@ def reels_caption(data, caption):
         lines.append(f"{p['name']}：{p['benefit_lines'][0]}／{p['dividend_line']}／{p['min_investment_label']}")
     lines.append("")
     lines.append(data["next_week"].get("caption_line", ""))
+    lines.append("")
+    lines.append(guide_common.PROFILE_CTA_LINE)
     lines.append("")
     lines.append("※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください")
     lines.append("")

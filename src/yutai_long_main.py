@@ -14,7 +14,7 @@ import argparse, glob, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import factcheck, cards, main as yutai_main, music  # noqa: E402
+import factcheck, cards, guide_common, main as yutai_main, music  # noqa: E402
 
 SEGMENTS = [4, 7, 8, 8, 8, 8, 8, 10]  # title, list, 5 detail cards, summary = 61s
 TOTAL = sum(SEGMENTS)
@@ -122,12 +122,7 @@ def youtube_description(data):
             lines.append(f"※{p['name']}は継続保有が必要なため、今回買っても今回の優待は対象外です")
     lines += [f"※数値は各社IR・楽天証券トウシル等で確認（{data['checked_date']}時点）。優待は変更される場合があります",
               "※本動画は銘柄紹介であり投資推奨ではありません", "",
-              "▼お役立ちリンク集（SNSまとめ）",
-              LANDING_URL,
-              "▼TikTok",
-              "https://www.tiktok.com/@toushi_daisuki",
-              "▼Instagram",
-              "https://www.instagram.com/toushi_daisuki_", "",
+              *guide_common.youtube_link_lines(), "",
               f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者 #資産形成 #Shorts"]
     return "\n".join(lines)
 
@@ -149,7 +144,8 @@ def instagram_caption(data):
     for p in data["picks"]:
         if any("前回実績" in ln for ln in p.get("detail_lines", [])):
             lines.append(f"{p['name']}の優待内容は前回実績（今期分は未発表）だから、発表後に確認してね。")
-    lines += ["", "※本動画は銘柄紹介であり投資推奨ではありません。優待は変更される場合があります", "",
+    lines += ["", guide_common.PROFILE_CTA_LINE, "",
+              "※本動画は銘柄紹介であり投資推奨ではありません。優待は変更される場合があります", "",
               f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者 #資産形成 #お金の勉強"]
     return "\n".join(lines)
 

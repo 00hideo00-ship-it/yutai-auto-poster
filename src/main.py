@@ -12,7 +12,7 @@ import argparse, glob, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import factcheck, cards, music  # noqa: E402
+import factcheck, cards, guide_common, music  # noqa: E402
 
 SEGMENTS = [3, 9, 9, 9]  # title, list, points, summary = 30s total
 
@@ -65,7 +65,8 @@ def caption_for(data):
     for p in data["picks"]:
         if any("前回実績" in ln for ln in p.get("detail_lines", [])):
             lines.append(f"※{p['name']}の優待内容は前回実績です（今期分は発表後に要確認）")
-    lines += ["※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください",
+    lines += [guide_common.PROFILE_CTA_LINE,
+              "※本動画は銘柄紹介であり投資推奨ではありません。優待内容・条件は各社IRでご確認ください",
               f"#株主優待 #優待株 #{data['month_label']}優待 #日本株 #投資初心者"]
     return "\n".join(lines)
 

@@ -27,6 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import bargain_factcheck
 import bargain_cards
+import guide_common
 import music
 
 def segments_for(data):
@@ -110,6 +111,7 @@ def caption_for(data):
         lines.append("{0}位 {1} {2}%（{3}→{4}）".format(
             p["rank"], p["name"], p["weekly_change_pct"],
             _fmt_yen(p["prev_close"]), _fmt_yen(p["close"])))
+    lines.append(guide_common.PROFILE_CTA_LINE)
     lines.append("※本動画は銘柄紹介であり投資推奨ではありません。"
                  "株価はさらに下落する場合があります")
     lines.append(data.get("hashtags",
@@ -158,9 +160,7 @@ def youtube_description(data):
             data.get("price_source_label", "Yahoo Finance（終値）"),
             data["checked_date"])
         + "※本動画は銘柄紹介であり投資推奨ではありません\n\n"
-        + "▼お役立ちリンク集（SNSまとめ）\n" + LANDING_URL + "\n"
-        + "▼TikTok\nhttps://www.tiktok.com/@toushi_daisuki\n"
-        + "▼Instagram\nhttps://www.instagram.com/toushi_daisuki_\n\n"
+        + guide_common.youtube_link_block() + "\n\n"
         + data.get("hashtags",
                    "#日本株 #半導体株 #AI株 #株 #投資初心者 #資産形成 #お金の勉強") + " #Shorts")
     return "\n".join(parts)
@@ -179,7 +179,8 @@ def instagram_caption(data):
                           "下げた理由と注意点をまとめました。\n"))
     for p in data["picks"]:
         lines.append("{0}位 {1} {2}%".format(p["rank"], p["name"], p["weekly_change_pct"]))
-    lines.append("\n※本動画は銘柄紹介であり投資推奨ではありません。"
+    lines.append("\n" + guide_common.PROFILE_CTA_LINE)
+    lines.append("※本動画は銘柄紹介であり投資推奨ではありません。"
                  "株価はさらに下落する場合があります\n")
     lines.append(data.get("hashtags",
                           "#日本株 #半導体株 #AI株 #株 #投資初心者 #資産形成 #お金の勉強"))

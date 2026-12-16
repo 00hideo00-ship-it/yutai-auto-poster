@@ -11,7 +11,7 @@ import argparse, glob, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import dividend_factcheck, dividend_cards, music  # noqa: E402
+import dividend_factcheck, dividend_cards, guide_common, music  # noqa: E402
 
 SEGMENTS = [3, 9, 9, 9]  # title, list, points, summary = 30s total
 
@@ -52,6 +52,7 @@ def caption_for(data):
     return (f"【高配当株5選】{data['list_subtitle']}！{cheapest['name']}は{cheapest['min_investment_label']}から\n"
             f"{data.get('title_purpose', '')}\n"
             f"{names}\n"
+            f"{guide_common.PROFILE_CTA_LINE}\n"
             f"※配当利回りは株価により変動します（{data['yield_basis_label']}）\n"
             f"※配当は会社予想を含み、変更・減配される場合があります\n"
             f"※本動画は銘柄紹介であり投資推奨ではありません。配当内容・条件は各社IRでご確認ください\n"
@@ -71,10 +72,7 @@ def publish_guide(data, caption):
                f"※配当利回りは{data['yield_basis_label']}で、株価により変動します\n"
                f"※配当は会社予想を含み、変更・減配される場合があります\n"
                f"※本動画は銘柄紹介であり投資推奨ではありません\n\n"
-               f"▼お役立ちリンク集（SNSまとめ）\n"
-               f"https://muse.ai/s/tou-zi-da-hao-ki-shou-kemin-pezi-xop6xzxuxsng8w8/k3ru9cej7TKfxuaIdLAMDCxtN-lr54HyOVmqpbWFP2s\n"
-               f"▼TikTok\nhttps://www.tiktok.com/@toushi_daisuki\n"
-               f"▼Instagram\nhttps://www.instagram.com/toushi_daisuki_\n\n"
+               f"{guide_common.youtube_link_block()}\n\n"
                f"#高配当株 #配当金 #日本株 #NISA #資産形成 #Shorts")
     ig_caption = caption.replace("#高配当株 #配当金 #日本株 #NISA #投資初心者",
                                  "#高配当株 #配当金 #日本株 #NISA #資産形成 #お金の勉強")

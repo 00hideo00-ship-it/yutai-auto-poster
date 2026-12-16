@@ -16,7 +16,7 @@ import argparse, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import deepdive_factcheck, deepdive_cards, music  # noqa: E402
+import deepdive_factcheck, deepdive_cards, guide_common, music  # noqa: E402
 
 SEGMENTS = [4, 6, 10, 10, 10, 10, 10, 11]  # title, basic, deep x4, caution, summary = 71s; summary starts at 60s
 TOTAL = sum(SEGMENTS)
@@ -73,6 +73,7 @@ def caption_for(data):
     body = "\n".join(data["caption_lines"])
     return (f"【{s['name']} 深掘り】{data['caption_lead']}\n"
             f"{body}\n"
+            f"{guide_common.PROFILE_CTA_LINE}\n"
             f"{DISCLAIMER}\n"
             f"{data['hashtags_tiktok']}")
 
@@ -121,9 +122,7 @@ def youtube_description(data):
             f"・純利益 {s['performance']['net_income_2025']}（2025/12期）→ {s['performance']['net_income_2026_forecast']}（2026/12期予想）\n\n"
             f"※数値は会社開示・決算短信・証券会社情報で確認（{data['checked_date']}時点）。優待・配当は変更される場合があります\n"
             f"{DISCLAIMER}\n\n"
-            f"▼お役立ちリンク集（SNSまとめ）\n{LANDING_URL}\n"
-            f"▼TikTok\nhttps://www.tiktok.com/@toushi_daisuki\n"
-            f"▼Instagram\nhttps://www.instagram.com/toushi_daisuki_\n\n"
+            f"{guide_common.youtube_link_block()}\n\n"
             f"#株主優待 #{s['name']} #高配当 #配当株 #投資初心者 #資産形成 #Shorts")
 
 
@@ -132,6 +131,7 @@ def instagram_caption(data):
     body = "\n".join(data["instagram_lines"])
     return (f"【{s['name']} 深掘り】{data['caption_lead']}\n\n"
             f"{body}\n\n"
+            f"{guide_common.PROFILE_CTA_LINE}\n\n"
             f"{DISCLAIMER}\n\n"
             f"{data['hashtags_instagram']}")
 
