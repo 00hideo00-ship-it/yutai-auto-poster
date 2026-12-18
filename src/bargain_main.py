@@ -101,9 +101,16 @@ def caption_for(data):
     m = data["market"]
     direction, arrow = _market_direction(m)
     lines = []
-    lines.append("【{0}】日経平均が1週間で{1:+}%・{2:,.0f}{3}{4}".format(
-        data["title_label"], m["weekly_change_pct"], abs(m["weekly_change_yen"]),
-        direction, arrow))
+    # Hide's rule (2026-12-17): lead with an amount / fall-rate / stock-name
+    # hook; never put the Nikkei move first.
+    if data.get("hook_title"):
+        lines.append(data["hook_title"])
+        lines.append("日経平均は1週間で{0:+}%・{1:,.0f}{2}{3}".format(
+            m["weekly_change_pct"], abs(m["weekly_change_yen"]), direction, arrow))
+    else:
+        lines.append("【{0}】日経平均が1週間で{1:+}%・{2:,.0f}{3}{4}".format(
+            data["title_label"], m["weekly_change_pct"], abs(m["weekly_change_yen"]),
+            direction, arrow))
     lines.append(data.get("caption_intro",
                           "米AI株安の波及でAI・半導体株が軒並み急落。でも紹介する5銘柄は、"
                           "10月末〜11月の決算でそろって好業績を示した銘柄ばかりです"))
@@ -120,6 +127,8 @@ def caption_for(data):
 
 
 def youtube_title(data):
+    if data.get("hook_title"):
+        return data["hook_title"]
     m = data["market"]
     direction, _ = _market_direction(m)
     tail = data.get("youtube_title_tail",
@@ -170,7 +179,10 @@ def instagram_caption(data):
     m = data["market"]
     direction, arrow = _market_direction(m)
     lines = []
-    lines.append("【{0}】\n".format(data["title_label"]))
+    if data.get("hook_title"):
+        lines.append(data["hook_title"] + "\n")
+    else:
+        lines.append("【{0}】\n".format(data["title_label"]))
     lines.append("日経平均が1週間で{0:+}%・{1:,.0f}{2}になった今週{3}\n".format(
         m["weekly_change_pct"], abs(m["weekly_change_yen"]), direction, arrow))
     lines.append(data.get("ig_intro",
@@ -192,7 +204,7 @@ def publish_guide(data, caption):
     return (
         "【手動公開ガイド】{0}（{1}秒版・{2}作成{3}）\n".format(
             data["title_label"], sum(segments_for(data)), date_jp, data.get("guide_suffix", ""))
-        + "投稿予定：TikTok 金曜20:00（{0}）\n".format(date_jp)
+        + "投稿予定：TikTok 金曜20:00（{0}）／投稿は夕方〜夜（20時前後）がおすすめです\n".format(date_jp)
         + "\n■ TikTok\nキャプション（そのままコピーして貼り付け）\n" + caption + "\n"
         + "\n投稿設定\n"
         + "公開範囲: 全員に公開\n"

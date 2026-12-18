@@ -92,13 +92,21 @@ def title_card(data, out):
     _bubbles(d)
     _badge(d, 646, 76, 37)
     d.rounded_rectangle([36, 380, 684, 900], radius=36, fill=WHITE + (255,))
-    d.text((W // 2, 470), f"日経平均 週間 {m['weekly_change_pct']:+}%",
-           font=F(BOLD, 58), fill=CRIMSON,
-           anchor="mm", stroke_width=5, stroke_fill=WHITE)
-    direction = "円高" if m["weekly_change_yen"] >= 0 else "円安"
-    d.text((W // 2, 552), f"1週間で{abs(m['weekly_change_yen']):,.0f}{direction}",
-           font=F(BOLD, 52), fill=CHARCOAL_DARK,
-           anchor="mm", stroke_width=5, stroke_fill=WHITE)
+    # Hide's rule (2026-12-17): the hook (fall rate / stock names) comes
+    # first; the Nikkei move is context, not the headline.
+    hook = data.get("hook_lines")
+    if hook:
+        head1, head2 = hook[0], hook[1]
+    else:
+        head1 = f"日経平均 週間 {m['weekly_change_pct']:+}%"
+        direction = "円高" if m["weekly_change_yen"] >= 0 else "円安"
+        head2 = f"1週間で{abs(m['weekly_change_yen']):,.0f}{direction}"
+    for text, y, size, fill in ((head1, 470, 58, CRIMSON),
+                                (head2, 552, 52, CHARCOAL_DARK)):
+        while size > 24 and d.textlength(text, font=F(BOLD, size)) > 612:
+            size -= 2
+        d.text((W // 2, y), text, font=F(BOLD, size), fill=fill,
+               anchor="mm", stroke_width=5, stroke_fill=WHITE)
     line3 = m.get("title_line3", "AI株が軒並み急落")
     size3 = 52
     while size3 > 24 and d.textlength(line3, font=F(BOLD, size3)) > 612:
