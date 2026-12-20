@@ -118,7 +118,7 @@ def check(data, today=None):
         inv = p.get("min_investment_yen")
         shares = p.get("min_shares", 100)
         if isinstance(price, (int, float)) and isinstance(inv, (int, float)):
-            if price * shares != inv:
+            if round(price * shares) != inv:
                 errors.append(f"pick {i} ({p.get('name')}): price_yen {price} x {shares} != min_investment_yen {inv}")
     nw = data.get("next_week", {})
     try:
