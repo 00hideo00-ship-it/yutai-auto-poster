@@ -44,6 +44,15 @@
    "name": "ヤマハ発動機",
    "tag": "2026-12-15",
    "video": "deepdive-yamaha-motor-7272_tiktok_71s_v1.mp4"
+  },
+  {
+   "angle": "b",
+   "angle_label": "配当の実績",
+   "code": "2503",
+   "date": "2026-12-22",
+   "name": "キリンHD",
+   "tag": "2026-12-22",
+   "video": "deepdive-kirin-hd-2503_tiktok_71s_v1.mp4"
   }
  ],
  "rotation_rule": "直近の月次5選（優待・配当株）の採用銘柄や主要な優待・配当銘柄からローテーション。過去に取り上げた銘柄は原則6か月は繰り返さない",
