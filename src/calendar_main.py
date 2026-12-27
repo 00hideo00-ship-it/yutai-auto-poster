@@ -61,7 +61,9 @@ def build_video(data, outdir):
 def caption_for(data):
     names = "・".join(f"{p['name']}({p['code']})" for p in data["picks"])
     lines = [f"【今週の権利確定日カレンダー】{data['week_label']}"]
-    if data.get("no_rights_this_week"):
+    if data.get("caption_intro"):
+        lines += data["caption_intro"]
+    elif data.get("no_rights_this_week"):
         lines.append("今週は準備の週です！"
                      f"本番の買う期限は{data['picks'][0]['rights_label']}です")
     else:
@@ -83,6 +85,8 @@ def _short_label(pick):
 
 
 def shorts_title(data):
+    if data.get("shorts_title"):
+        return data["shorts_title"]
     if data.get("no_rights_this_week"):
         hook = data.get("shorts_hook", "優待・配当の期限をチェック")
         return ("【株主優待カレンダー】今週は準備の週！"
@@ -98,7 +102,10 @@ def shorts_description(data, caption):
     if purpose:
         lines.append("".join(purpose) if isinstance(purpose, list) else purpose)
         lines.append("")
-    if data.get("no_rights_this_week"):
+    if data.get("description_intro"):
+        lines += data["description_intro"]
+        lines.append("")
+    elif data.get("no_rights_this_week"):
         lines.append(f"今週（{data['week_label']}）は準備の週です。")
         lines.append(f"本番の買う期限は{data['picks'][0]['rights_label']}15:30まで（12月末組）です。")
         lines.append("")
@@ -138,7 +145,9 @@ def reels_caption(data, caption):
     if purpose:
         lines.append("".join(purpose) if isinstance(purpose, list) else purpose)
         lines.append("")
-    if data.get("no_rights_this_week"):
+    if data.get("caption_intro"):
+        lines += data["caption_intro"]
+    elif data.get("no_rights_this_week"):
         lines.append("今週は準備の週です！"
                      f"本番の買う期限は{data['picks'][0]['rights_label']}です")
     else:
@@ -174,7 +183,10 @@ def publish_guide(data, caption):
         also_lines.append(f"{item['name']}({item['code']})：{item['line']} — {item.get('note', '')}")
     guide = (f"【手動公開ガイド】今週の権利確定日カレンダー（{data['week_label']}）\n"
              f"投稿予定：TikTok 月曜20:00（{data['week_start']}）\n")
-    if data.get("no_rights_this_week"):
+    if data.get("guide_intro"):
+        guide += ("\n■ 今週について\n" + "\n".join(data["guide_intro"]) +
+                  "\n\n■ 対象銘柄（次の買う期限）\n" + "\n".join(lines))
+    elif data.get("no_rights_this_week"):
         guide += (f"\n■ 今週について\n"
                   f"今週（{data['week_label']}）は準備の週です。\n"
                   f"本番の買う期限は{data['picks'][0]['rights_label']}15:30まで（12月末組）です。\n"
@@ -202,7 +214,10 @@ def publish_guide(data, caption):
               f"\n設定: カバーは先頭フレーム（タイトルカード）／AIラベルをオン／フィードにもシェアをオン\n"
               f"\n■ 投稿前チェック\n"
               f"ファクトチェック済み（{data['checked_date']}時点）\n")
-    if data.get("no_rights_this_week"):
+    if data.get("guide_intro"):
+        guide += ("今週：年末年始（12月末組の期限は12/28で終了）\n"
+                  f"買う期限（次）: {data['picks'][0]['rights_label']}と{data['next_week']['rights_label']}\n")
+    elif data.get("no_rights_this_week"):
         guide += (f"今週：準備の週\n"
                   f"買う期限（本番）: {data['picks'][0]['rights_label']}\n"
                   f"買う期限（{data['next_week']['header']}）: {data['next_week']['rights_label']}\n")
