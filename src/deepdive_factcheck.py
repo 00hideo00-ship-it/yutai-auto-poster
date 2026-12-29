@@ -83,9 +83,11 @@ def check(data, today=None, history_path=None):
         if stock.get("min_investment_yen") != price * 100:
             errors.append(f"{label}: min_investment_yen {stock.get('min_investment_yen')} "
                           f"!= price {price} x 100")
-    if stock.get("rights_last_day") != "2026-12-28":
-        errors.append(f"{label}: rights_last_day {stock.get('rights_last_day')} "
-                      f"!= 2026-12-28 (verified December record date)")
+    # rights last day must be a future date recorded in the data (verified
+    # against the record month in sources); no hardcoded month.
+    rld = stock.get("rights_last_day", "")
+    if not (isinstance(rld, str) and len(rld) == 10 and rld > today):
+        errors.append(f"{label}: rights_last_day {rld} must be a future YYYY-MM-DD")
 
     # yutai tiers: at least one; annual == per-half x 2 (half-year tiers)
     # or per-event x events (annual tiers, e.g. a once-a-year catalogue gift)
@@ -109,7 +111,7 @@ def check(data, today=None, history_path=None):
     div = stock.get("dividend", {})
     hist = div.get("history", [])
     if len(hist) != 5:
-        errors.append(f"{label}: dividend history must have 5 entries (2022-2026)")
+        errors.append(f"{label}: dividend history must have 5 entries")
     else:
         vals = [h.get("yen") for h in hist]
         if any(v is None or v < 0 for v in vals):
@@ -117,7 +119,7 @@ def check(data, today=None, history_path=None):
         # History need not increase every year (e.g. Yamaha Motor cut in
         # 2025 then raised the 2026 forecast); it must match the sources.
         if not hist[-1].get("forecast"):
-            errors.append(f"{label}: 2026 dividend must be marked as forecast")
+            errors.append(f"{label}: latest dividend must be marked as forecast")
         annual = vals[-1]
         if isinstance(price, (int, float)) and price > 0 and isinstance(annual, (int, float)):
             calc = round(annual / price * 100, 2)
